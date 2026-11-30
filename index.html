@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ميزان تك | متجر المنظفات ومستحضرات التجميل - جملة وتجزئة</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide scrollbar for clean mobile look */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth animations */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes toastIn {
+      from { transform: translate(-50%, -20px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    .animate-toast {
+      animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Phone frame subtle shadow on desktop */
+    @media (min-width: 768px) {
+      .phone-shell {
+        box-shadow: 0 25px 70px -15px rgba(15, 23, 42, 0.35), 0 0 0 10px #0f172a, 0 0 0 12px #334155;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen md:flex md:items-center md:justify-center md:p-6 overflow-x-hidden">
+
+  <!-- Desktop Side Info Panel (Hidden on mobile) -->
+  <aside class="hidden lg:flex flex-col gap-4 w-80 ml-10 shrink-0">
+    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-indigo-600 flex items-center justify-center text-white shadow-md">
+          <i data-lucide="sparkles" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg text-slate-900 leading-tight">كلين & بيوتي</h1>
+          <p class="text-xs text-slate-500 font-medium">نموذج تفاعلي (جملة + تجزئة)</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed mb-4">
+        تطبيق متكامل لبيع المنظفات ومستحضرات التجميل بنظام فصل تام بين <strong class="text-teal-700">قسم التجزئة</strong> و<strong class="text-indigo-800">قسم الجملة</strong>.
+      </p>
+
+      <!-- Live Desktop Status Card -->
+      <div id="desktop-status-card" class="rounded-2xl p-4 border transition-all duration-300 bg-teal-50/80 border-teal-200">
+        <div class="text-xs font-bold text-slate-500 mb-1">القسم النشط حالياً:</div>
+        <div id="desktop-active-mode" class="text-base font-extrabold text-teal-700 flex items-center gap-2">
+          <span>قسم التجزئة (أفراد)</span>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-200/70 grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-white rounded-xl p-2.5 border border-slate-100">
+            <div class="text-slate-400 font-semibold">سلة التجزئة</div>
+            <div id="desktop-retail-count" class="font-extrabold text-teal-700 text-sm mt-0.5">0 منتج</div>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-slate-100">
+            <div class="text-slate-400 font-semibold">سلة الجملة</div>
+            <div id="desktop-wholesale-count" class="font-extrabold text-indigo-800 text-sm mt-0.5">0 كرتونة</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 text-xs text-slate-600 space-y-2.5">
+      <div class="font-bold text-slate-800 text-sm flex items-center gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+        قواعد الفصل في النموذج:
+      </div>
+      <div class="flex items-start gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-1.5 shrink-0"></span>
+        <span>كل قسم له سلة مستقلة وهوية بصرية وأسعار خاصة (قطعة مقابل كرتونة).</span>
+      </div>
+      <div class="flex items-start gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 mt-1.5 shrink-0"></span>
+        <span>لا يمكن دمج منتجات الجملة والتجزئة في طلب واحد؛ إتمام طلب قسم لا يمسح سلة القسم الآخر.</span>
+      </div>
+      <div class="flex items-start gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0"></span>
+        <span>قسم الجملة يشترط حد أدنى للطلب (1,500 ج.م) مع خصم كميات تلقائي.</span>
+      </div>
+      <div class="pt-1 text-[11px] text-slate-400">
+        جرب كود الخصم: <span class="font-mono font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">WELCOME10</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile App Shell -->
+  <main class="phone-shell relative w-full h-[100dvh] md:w-[410px] md:h-[830px] md:rounded-[2.8rem] bg-slate-50 flex flex-col overflow-hidden">
+
+    <!-- Simulated Mobile Status Bar (Visible on Desktop Frame) -->
+    <div id="status-bar" class="hidden md:flex items-center justify-between px-6 pt-3 pb-1.5 text-[11px] font-bold transition-colors duration-300 bg-teal-600 text-white shrink-0">
+      <span>9:41</span>
+      <div class="w-24 h-5 bg-slate-950 rounded-full mx-auto"></div>
+      <div class="flex items-center gap-1.5">
+        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+        <i data-lucide="battery-full" class="w-4 h-4"></i>
+      </div>
+    </div>
+
+    <!-- Top App Header with Mode Switcher -->
+    <header id="app-header" class="shrink-0 px-4 pt-3 pb-3 transition-colors duration-300 bg-teal-600 text-white shadow-sm z-20">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div id="brand-icon-box" class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-base leading-none">كلين & بيوتي</div>
+            <div id="header-subtitle" class="text-[11px] text-teal-100 font-medium mt-0.5">تسوق سريع للأفراد • توصيل خلال 24 ساعة</div>
+          </div>
+        </div>
+        <button onclick="openModeWelcome()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition active:scale-95" title="معلومات الأقسام">
+          <i data-lucide="info" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Segmented Mode Toggle (Retail vs Wholesale) -->
+      <div class="bg-black/20 p-1 rounded-2xl grid grid-cols-2 gap-1 relative">
+        <button id="btn-mode-retail" onclick="switchMode('retail')" class="py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all duration-200 bg-white text-teal-700 shadow-sm">
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+          <span>قسم التجزئة</span>
+          <span id="toggle-retail-dot" class="hidden w-2 h-2 rounded-full bg-rose-500"></span>
+        </button>
+        <button id="btn-mode-wholesale" onclick="switchMode('wholesale')" class="py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all duration-200 text-white/85 hover:text-white">
+          <i data-lucide="package" class="w-3.5 h-3.5"></i>
+          <span>قسم الجملة</span>
+          <span id="toggle-wholesale-dot" class="hidden w-2 h-2 rounded-full bg-amber-400"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Main Content Container -->
+    <div id="main-content" class="flex-1 overflow-y-auto no-scrollbar pb-24">
+      <!-- Dynamic Page Content Rendered Here -->
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="shrink-0 bg-white border-t border-slate-200/80 px-2 py-2 grid grid-cols-4 gap-1 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+      <button onclick="navigate('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+        <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-bold">الرئيسية</span>
+      </button>
+      <button onclick="navigate('categories')" id="nav-categories" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+        <i data-lucide="layout-grid" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-bold">الأقسام</span>
+      </button>
+      <button onclick="navigate('cart')" id="nav-cart" class="nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+        <div class="relative">
+          <i data-lucide="shopping-cart" class="w-5 h-5 mb-0.5"></i>
+          <span id="nav-cart-badge" class="hidden absolute -top-1.5 -left-2.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold text-white flex items-center justify-center shadow-sm">0</span>
+        </div>
+        <span class="text-[11px] font-bold">السلة</span>
+      </button>
+      <button onclick="navigate('orders')" id="nav-orders" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+        <i data-lucide="clipboard-list" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-bold">طلباتي</span>
+      </button>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="pointer-events-none fixed md:absolute top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[360px] flex flex-col gap-2 items-center"></div>
+
+    <!-- Product Detail Bottom Sheet / Modal -->
+    <div id="product-modal" class="hidden fixed md:absolute inset-0 z-40 bg-slate-950/60 backdrop-blur-[2px] flex items-end justify-center">
+      <div id="product-modal-content" class="w-full max-h-[90%] bg-white rounded-t-3xl overflow-y-auto no-scrollbar animate-slide-up shadow-2xl">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="hidden fixed md:absolute inset-0 z-40 bg-slate-950/60 backdrop-blur-[2px] flex items-end justify-center">
+      <div id="checkout-modal-content" class="w-full max-h-[92%] bg-white rounded-t-3xl overflow-y-auto no-scrollbar animate-slide-up shadow-2xl">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+
+    <!-- Initial Mode Selector Welcome Overlay -->
+    <div id="welcome-modal" class="fixed md:absolute inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[360px] bg-white rounded-3xl p-5 shadow-2xl animate-fade-in">
+        <div class="text-center mb-4">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-teal-500 to-indigo-700 flex items-center justify-center text-white shadow-lg mb-3">
+            <i data-lucide="sparkles" class="w-7 h-7"></i>
+          </div>
+          <h2 class="text-xl font-black text-slate-900">أهلاً بك في كلين & بيوتي</h2>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+            اختر قسم التسوق المناسب لك. يمكنك التبديل بين القسمين في أي وقت، مع العلم أن <strong>كل قسم له سلة مستقلة تماماً</strong>.
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <!-- Retail Choice -->
+          <button onclick="selectInitialMode('retail')" class="w-full text-right p-4 rounded-2xl border-2 border-teal-200 bg-teal-50/70 hover:bg-teal-50 hover:border-teal-500 transition group active:scale-[0.98]">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-teal-800 text-base flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center">
+                  <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                </span>
+                قسم التجزئة (للأفراد)
+              </span>
+              <i data-lucide="chevron-left" class="w-5 h-5 text-teal-600 group-hover:-translate-x-1 transition"></i>
+            </div>
+            <p class="text-xs text-slate-600 pr-10">شراء بالقطعة • عروض يومية • توصيل سريع للبيت بدون حد أدنى.</p>
+          </button>
+
+          <!-- Wholesale Choice -->
+          <button onclick="selectInitialMode('wholesale')" class="w-full text-right p-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50/70 hover:bg-indigo-50 hover:border-indigo-700 transition group active:scale-[0.98]">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-indigo-900 text-base flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-indigo-900 text-amber-400 flex items-center justify-center">
+                  <i data-lucide="package" class="w-4 h-4"></i>
+                </span>
+                قسم الجملة (للتجار والمحلات)
+              </span>
+              <i data-lucide="chevron-left" class="w-5 h-5 text-indigo-700 group-hover:-translate-x-1 transition"></i>
+            </div>
+            <p class="text-xs text-slate-600 pr-10">أسعار بالكرتونة والدستة • خصومات كميات • حد أدنى 1,500 ج.م.</p>
+          </button>
+        </div>
+
+        <div class="mt-4 p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center gap-2 text-[11px] text-amber-900 font-semibold">
+          <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600 shrink-0"></i>
+          <span>تنبيه: لا يمكن دمج منتجات الجملة والتجزئة في نفس الطلب.</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. PRODUCT CATALOG DATA (14 Realistic Detergents & Cosmetics Products)
+    // =========================================================================
+    const PRODUCTS = [
+      // --- DETERGENTS (منظفات) ---
+      {
+        id: 'det-1',
+        name: 'مسحوق غسيل أوتوماتيك 3 كجم',
+        brand: 'أريال برو',
+        category: 'detergents',
+        subCategory: 'غسيل',
+        rating: 4.9,
+        reviews: 312,
+        isOffer: true,
+        badge: 'الأكثر مبيعاً',
+        retailPrice: 185,
+        retailOldPrice: 210,
+        retailUnit: 'عبوة 3 كجم',
+        wholesalePrice: 960,
+        cartonSize: 6,
+        wholesaleUnit: 'كرتونة (6 عبوات)',
+        description: 'تركيبة متطورة لإزالة أصعب البقع من الغسلة الأولى مع الحفاظ على ألوان الملابس ورائحة منعشة تدوم طويلاً.',
+        specs: ['مناسب للغسالات الأوتوماتيك', 'وزن العبوة: 3 كجم', 'رائحة نسيم الجبل'],
+        visual: { bg: 'from-sky-100 to-blue-200', accent: 'text-blue-700', emoji: '🧺', icon: 'droplets' }
+      },
+      {
+        id: 'det-2',
+        name: 'سائل أطباق مركز بالليمون 1 لتر',
+        brand: 'فيري بلس',
+        category: 'detergents',
+        subCategory: 'مطبخ',
+        rating: 4.8,
+        reviews: 245,
+        isOffer: true,
+        badge: 'توفير',
+        retailPrice: 55,
+        retailOldPrice: 65,
+        retailUnit: 'زجاجة 1 لتر',
+        wholesalePrice: 540,
+        cartonSize: 12,
+        wholesaleUnit: 'كرتونة (12 زجاجة)',
+        description: 'قوة فائقة في إذابة الدهون الصعبة بقطرة واحدة، لطيف على اليدين وبرائحة الليمون الطبيعي المنعش.',
+        specs: ['سعة 1 لتر مركز', 'قوة إذابة دهون مضاعفة', 'لطيف على البشرة'],
+        visual: { bg: 'from-lime-100 to-emerald-200', accent: 'text-emerald-700', emoji: '🍋', icon: 'sparkles' }
+      },
+      {
+        id: 'det-3',
+        name: 'معطر ومنعم ملابس باللافندر 2 لتر',
+        brand: 'داوني كلاسيك',
+        category: 'detergents',
+        subCategory: 'غسيل',
+        rating: 4.7,
+        reviews: 178,
+        isOffer: false,
+        badge: 'رائحة تدوم',
+        retailPrice: 115,
+        retailOldPrice: null,
+        retailUnit: 'عبوة 2 لتر',
+        wholesalePrice: 760,
+        cartonSize: 8,
+        wholesaleUnit: 'كرتونة (8 عبوات)',
+        description: 'يمنح الملابس نعومة فائقة ويسهل الكي مع كبسولات عطرية برائحة اللافندر الفرنسي تدوم حتى 14 يوماً.',
+        specs: ['سعة 2 لتر', 'يسهل كي الملابس', 'مناسب لجميع الأقمشة'],
+        visual: { bg: 'from-purple-100 to-fuchsia-200', accent: 'text-purple-700', emoji: '🪻', icon: 'wind' }
+      },
+      {
+        id: 'det-4',
+        name: 'مطهر ومعقم أرضيات بالصنوبر 1.5 لتر',
+        brand: 'ديتول كلين',
+        category: 'detergents',
+        subCategory: 'أرضيات',
+        rating: 4.9,
+        reviews: 190,
+        isOffer: true,
+        badge: 'حماية 99.9%',
+        retailPrice: 95,
+        retailOldPrice: 110,
+        retailUnit: 'عبوة 1.5 لتر',
+        wholesalePrice: 936,
+        cartonSize: 12,
+        wholesaleUnit: 'كرتونة (12 عبوة)',
+        description: 'يقضي على 99.9% من الجراثيم والبكتيريا مع لمعان فوري للسيراميك والرخام ورائحة الصنوبر المنعشة.',
+        specs: ['سعة 1.5 لتر', 'معقم وملمع للأرضيات', 'آمن للأسطح المتعددة'],
+        visual: { bg: 'from-emerald-100 to-teal-200', accent: 'text-teal-800', emoji: '🌲', icon: 'shield-check' }
+      },
+      {
+        id: 'det-5',
+        name: 'منظف زجاج وأسطح بخاخ 750 مل',
+        brand: 'جلاس شاين',
+        category: 'detergents',
+        subCategory: 'أرضيات',
+        rating: 4.6,
+        reviews: 94,
+        isOffer: false,
+        badge: null,
+        retailPrice: 48,
+        retailOldPrice: null,
+        retailUnit: 'بخاخ 750 مل',
+        wholesalePrice: 456,
+        cartonSize: 12,
+        wholesaleUnit: 'كرتونة (12 بخاخ)',
+        description: 'لمعان كريستالي فوري للزجاج والمرايا بدون ترك أي خطوط أو آثار، يجف بسرعة فائقة.',
+        specs: ['بخاخ عملي 750 مل', 'بدون آثار أو خطوط', 'مناسب للزجاج والأسطح اللامعة'],
+        visual: { bg: 'from-cyan-100 to-sky-200', accent: 'text-cyan-800', emoji: '🪟', icon: 'spray-can' }
+      },
+      {
+        id: 'det-6',
+        name: 'جل غسيل للملابس الداكنة 2.5 لتر',
+        brand: 'برسيل بلاك',
+        category: 'detergents',
+        subCategory: 'غسيل',
+        rating: 4.8,
+        reviews: 162,
+        isOffer: false,
+        badge: 'حماية الألوان',
+        retailPrice: 165,
+        retailOldPrice: 185,
+        retailUnit: 'عبوة 2.5 لتر',
+        wholesalePrice: 840,
+        cartonSize: 6,
+        wholesaleUnit: 'كرتونة (6 عبوات)',
+        description: 'يحافظ على عمق اللون الأسود والملابس الداكنة ويمنع البهتان والوبر مع نظافة مثالية.',
+        specs: ['سعة 2.5 لتر', 'تركيبة تجديد الألوان الداكنة', 'لا يترك رواسب بيضاء'],
+        visual: { bg: 'from-slate-200 to-indigo-200', accent: 'text-slate-800', emoji: '🖤', icon: 'shirt' }
+      },
+
+      // --- COSMETICS (مستحضرات تجميل) ---
+      {
+        id: 'cos-1',
+        name: 'سيروم فيتامين سي للوجه 30 مل',
+        brand: 'جلو بيور',
+        category: 'cosmetics',
+        subCategory: 'بشرة',
+        rating: 4.9,
+        reviews: 410,
+        isOffer: true,
+        badge: 'عرض خاص',
+        retailPrice: 240,
+        retailOldPrice: 290,
+        retailUnit: 'زجاجة 30 مل',
+        wholesalePrice: 2160,
+        cartonSize: 12,
+        wholesaleUnit: 'دستة (12 قطعة)',
+        description: 'سيروم غني بفيتامين C بنسبة 15% وحمض الهيالورونيك لتفتيح البشرة وتوحيد اللون ومنحها نضارة فورية.',
+        specs: ['حجم 30 مل بقطارة', 'فيتامين C + هيالورونيك', 'مناسب لجميع أنواع البشرة'],
+        visual: { bg: 'from-amber-100 to-orange-200', accent: 'text-orange-700', emoji: '🍊', icon: 'sun' }
+      },
+      {
+        id: 'cos-2',
+        name: 'شامبو كيراتين للشعر 400 مل',
+        brand: 'سيلك هير',
+        category: 'cosmetics',
+        subCategory: 'شعر',
+        rating: 4.8,
+        reviews: 285,
+        isOffer: false,
+        badge: 'خالي من السلفات',
+        retailPrice: 145,
+        retailOldPrice: null,
+        retailUnit: 'عبوة 400 مل',
+        wholesalePrice: 1380,
+        cartonSize: 12,
+        wholesaleUnit: 'كرتونة (12 عبوة)',
+        description: 'شامبو مغذي بالكيراتين الطبيعي، خالي من السلفات والبارابين، يقلل الهيشان ويمنح الشعر لمعاناً حريرياً.',
+        specs: ['خالي من السلفات والبارابين', 'مناسب للشعر المعالج بالبروتين', 'حجم 400 مل'],
+        visual: { bg: 'from-rose-100 to-pink-200', accent: 'text-rose-700', emoji: '✨', icon: 'sparkles' }
+      },
+      {
+        id: 'cos-3',
+        name: 'غسول وجه للبشرة الدهنية 200 مل',
+        brand: 'ديرما فريش',
+        category: 'cosmetics',
+        subCategory: 'بشرة',
+        rating: 4.7,
+        reviews: 198,
+        isOffer: true,
+        badge: 'طبي',
+        retailPrice: 135,
+        retailOldPrice: 160,
+        retailUnit: 'عبوة 200 مل',
+        wholesalePrice: 1260,
+        cartonSize: 12,
+        wholesaleUnit: 'دستة (12 عبوة)',
+        description: 'ينظف المسام بعمق وينظم إفراز الدهون بفضل حمض الساليسيليك وخلاصة شجرة الشاي بدون تجفيف البشرة.',
+        specs: ['حجم 200 مل', 'يحتوي على ساليسيليك أسيد', 'يقلل الحبوب والرؤوس السوداء'],
+        visual: { bg: 'from-teal-100 to-cyan-200', accent: 'text-teal-800', emoji: '🫧', icon: 'droplet' }
+      },
+      {
+        id: 'cos-4',
+        name: 'كريم مرطب يومي بالهيالورونيك 100 مل',
+        brand: 'هيدرا سوفت',
+        category: 'cosmetics',
+        subCategory: 'بشرة',
+        rating: 4.8,
+        reviews: 224,
+        isOffer: false,
+        badge: null,
+        retailPrice: 160,
+        retailOldPrice: null,
+        retailUnit: 'عبوة 100 مل',
+        wholesalePrice: 1500,
+        cartonSize: 12,
+        wholesaleUnit: 'دستة (12 عبوة)',
+        description: 'ترطيب عميق يدوم 48 ساعة بقوام خفيف سريع الامتصاص لا يسد المسام، مثالي قبل المكياج.',
+        specs: ['حجم 100 مل', 'سريع الامتصاص وغير دهني', 'غني بالهيالورونيك والسيراميد'],
+        visual: { bg: 'from-blue-100 to-indigo-200', accent: 'text-indigo-700', emoji: '💧', icon: 'heart' }
+      },
+      {
+        id: 'cos-5',
+        name: 'شاور جل برائحة الفانيليا 500 مل',
+        brand: 'لوكس سبا',
+        category: 'cosmetics',
+        subCategory: 'عناية شخصية',
+        rating: 4.7,
+        reviews: 156,
+        isOffer: true,
+        badge: 'الأكثر طلباً',
+        retailPrice: 90,
+        retailOldPrice: 105,
+        retailUnit: 'عبوة 500 مل',
+        wholesalePrice: 840,
+        cartonSize: 12,
+        wholesaleUnit: 'كرتونة (12 عبوة)',
+        description: 'رغوة غنية وناعمة برائحة الفانيليا الدافئة وزبدة الشيا لترطيب الجسم ورائحة عطرية جذابة.',
+        specs: ['حجم عائلي 500 مل', 'غني بزبدة الشيا', 'رائحة فانيليا ثابتة'],
+        visual: { bg: 'from-yellow-100 to-amber-200', accent: 'text-amber-800', emoji: '🍦', icon: 'bath' }
+      },
+      {
+        id: 'cos-6',
+        name: 'مزيل عرق طبيعي خالي من الألومنيوم',
+        brand: 'ناتشورال كير',
+        category: 'cosmetics',
+        subCategory: 'عناية شخصية',
+        rating: 4.6,
+        reviews: 132,
+        isOffer: false,
+        badge: 'آمن 100%',
+        retailPrice: 85,
+        retailOldPrice: null,
+        retailUnit: 'رول أون 50 مل',
+        wholesalePrice: 780,
+        cartonSize: 12,
+        wholesaleUnit: 'دستة (12 قطعة)',
+        description: 'حماية طبيعية ضد رائحة العرق لمدة 48 ساعة بدون أملاح الألومنيوم أو الكحول، يساعد على تفتيح البشرة.',
+        specs: ['خالي من الألومنيوم والكحول', 'لا يترك بقع على الملابس', 'حجم 50 مل'],
+        visual: { bg: 'from-green-100 to-lime-200', accent: 'text-green-800', emoji: '🌿', icon: 'leaf' }
+      },
+      {
+        id: 'cos-7',
+        name: 'ماسك للشعر بزيت الأرجان 500 مل',
+        brand: 'أرجان جولد',
+        category: 'cosmetics',
+        subCategory: 'شعر',
+        rating: 4.9,
+        reviews: 274,
+        isOffer: true,
+        badge: 'تغذية عميقة',
+        retailPrice: 175,
+        retailOldPrice: 205,
+        retailUnit: 'عبوة 500 مل',
+        wholesalePrice: 1620,
+        cartonSize: 12,
+        wholesaleUnit: 'كرتونة (12 عبوة)',
+        description: 'حمام كريم غني بزيت الأرجان المغربي الأصلي لإصلاح الشعر التالف والمتقصف وإعادة الحيوية والنعومة.',
+        specs: ['حجم 500 مل', 'زيت أرجان مغربي طبيعي', 'يعالج التقصف والجفاف'],
+        visual: { bg: 'from-orange-100 to-yellow-200', accent: 'text-amber-800', emoji: '🍯', icon: 'crown' }
+      },
+      {
+        id: 'cos-8',
+        name: 'واقي شمس SPF50+ للبشرة الحساسة',
+        brand: 'صن شيلد',
+        category: 'cosmetics',
+        subCategory: 'بشرة',
+        rating: 4.8,
+        reviews: 330,
+        isOffer: false,
+        badge: 'SPF 50+',
+        retailPrice: 220,
+        retailOldPrice: 250,
+        retailUnit: 'أنبوب 50 مل',
+        wholesalePrice: 2040,
+        cartonSize: 12,
+        wholesaleUnit: 'دستة (12 قطعة)',
+        description: 'حماية عالية جداً من أشعة UVA/UVB بتركيبة خفيفة غير لامعة لا تترك أثراً أبيض، مقاوم للماء.',
+        specs: ['حماية SPF 50+', 'مقاوم للماء والتعرق', 'بدون أثر أبيض (Invisible)'],
+        visual: { bg: 'from-rose-100 to-orange-200', accent: 'text-rose-700', emoji: '☀️', icon: 'sun' }
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE (Strictly Separated Carts!)
+    // =========================================================================
+    const WHOLESALE_MIN_ORDER = 1500;
+    const RETAIL_FREE_DELIVERY = 350;
+    const WHOLESALE_FREE_DELIVERY = 3000;
+    const RETAIL_DELIVERY_FEE = 35;
+    const WHOLESALE_DELIVERY_FEE = 85;
+
+    const state = {
+      mode: 'retail', // 'retail' | 'wholesale'
+      page: 'home',   // 'home' | 'categories' | 'cart' | 'orders'
+      searchQuery: '',
+      homeCategoryFilter: 'all', // 'all' | 'detergents' | 'cosmetics' | 'offers'
+      catMainTab: 'detergents',  // 'detergents' | 'cosmetics'
+      catSubFilter: 'الكل',
+      catSort: 'popular',        // 'popular' | 'price_asc' | 'price_desc'
+      ordersTab: 'orders',       // 'orders' | 'favorites'
+
+      // STRICTLY SEPARATE CARTS
+      retailCart: [],     // [{ productId, qty }]
+      wholesaleCart: [],  // [{ productId, qty }]  (qty = number of cartons)
+
+      promoRetail: null,
+      promoWholesale: null,
+
+      favorites: ['cos-1', 'det-1'],
+
+      // Sample past order to make Orders tab immediately rich
+      orders: [
+        {
+          id: 'ORD-8421',
+          mode: 'retail',
+          date: 'منذ يومين',
+          status: 'تم التوصيل',
+          customerName: 'أحمد محمود',
+          paymentMethod: 'كاش عند الاستلام',
+          total: 425,
+          items: [
+            { name: 'مسحوق غسيل أوتوماتيك 3 كجم', qty: 1, unit: 'عبوة 3 كجم', price: 185 },
+            { name: 'سيروم فيتامين سي للوجه 30 مل', qty: 1, unit: 'زجاجة 30 مل', price: 240 }
+          ]
+        }
+      ],
+
+      activeProductModalId: null,
+      modalQty: 1
+    };
+
+    // =========================================================================
+    // 3. HELPER FUNCTIONS
+    // =========================================================================
+    function getProduct(id) {
+      return PRODUCTS.find(p => p.id === id);
+    }
+
+    function getActiveCart() {
+      return state.mode === 'retail' ? state.retailCart : state.wholesaleCart;
+    }
+
+    function getOtherCart() {
+      return state.mode === 'retail' ? state.wholesaleCart : state.retailCart;
+    }
+
+    function getCartCount(cart) {
+      return cart.reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    // Wholesale tiered discount per carton: 3-5 cartons = 5% off, 6+ cartons = 10% off
+    function getWholesaleItemUnitPrice(product, qty) {
+      if (qty >= 6) return Math.round(product.wholesalePrice * 0.90);
+      if (qty >= 3) return Math.round(product.wholesalePrice * 0.95);
+      return product.wholesalePrice;
+    }
+
+    function getWholesaleDiscountPercent(qty) {
+      if (qty >= 6) return 10;
+      if (qty >= 3) return 5;
+      return 0;
+    }
+
+    function formatPrice(num) {
+      return Number(num).toLocaleString('en-US') + ' ج.م';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      let bgClass = 'bg-slate-900 text-white';
+      let icon = 'check-circle-2';
+
+      if (type === 'retail') {
+        bgClass = 'bg-teal-700 text-white';
+        icon = 'shopping-bag';
+      } else if (type === 'wholesale') {
+        bgClass = 'bg-indigo-900 text-amber-300 border border-amber-400/30';
+        icon = 'package';
+      } else if (type === 'warning') {
+        bgClass = 'bg-amber-600 text-white';
+        icon = 'alert-triangle';
+      } else if (type === 'error') {
+        bgClass = 'bg-rose-600 text-white';
+        icon = 'x-circle';
+      }
+
+      toast.className = `animate-toast pointer-events-auto px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 ${bgClass}`;
+      toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, -10px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 4. MODE & NAVIGATION ACTIONS
+    // =========================================================================
+    function selectInitialMode(mode) {
+      document.getElementById('welcome-modal').classList.add('hidden');
+      switchMode(mode, true);
+    }
+
+    function openModeWelcome() {
+      document.getElementById('welcome-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function switchMode(newMode, silent = false) {
+      state.mode = newMode;
+      updateThemeAndChrome();
+      renderCurrentPage();
+      if (!silent) {
+        if (newMode === 'retail') {
+          showToast('تم التبديل إلى قسم التجزئة (سلة التجزئة المستقلة)', 'retail');
+        } else {
+          showToast('تم التبديل إلى قسم الجملة (سلة الجملة المستقلة)', 'wholesale');
+        }
+      }
+    }
+
+    function navigate(page) {
+      state.page = page;
+      updateNavUI();
+      renderCurrentPage();
+      document.getElementById('main-content').scrollTop = 0;
+    }
+
+    function updateThemeAndChrome() {
+      const isRetail = state.mode === 'retail';
+      const header = document.getElementById('app-header');
+      const statusBar = document.getElementById('status-bar');
+      const subtitle = document.getElementById('header-subtitle');
+      const btnRetail = document.getElementById('btn-mode-retail');
+      const btnWholesale = document.getElementById('btn-mode-wholesale');
+
+      // Header & Status Bar Colors
+      if (isRetail) {
+        header.className = 'shrink-0 px-4 pt-3 pb-3 transition-colors duration-300 bg-teal-600 text-white shadow-sm z-20';
+        statusBar.className = 'hidden md:flex items-center justify-between px-6 pt-3 pb-1.5 text-[11px] font-bold transition-colors duration-300 bg-teal-600 text-white shrink-0';
+        subtitle.textContent = 'تسوق سريع للأفراد • توصيل خلال 24 ساعة';
+        subtitle.className = 'text-[11px] text-teal-100 font-medium mt-0.5';
+
+        btnRetail.className = 'py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all duration-200 bg-white text-teal-700 shadow-sm';
+        btnWholesale.className = 'py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all duration-200 text-white/85 hover:text-white';
+      } else {
+        header.className = 'shrink-0 px-4 pt-3 pb-3 transition-colors duration-300 bg-indigo-950 text-white shadow-sm z-20';
+        statusBar.className = 'hidden md:flex items-center justify-between px-6 pt-3 pb-1.5 text-[11px] font-bold transition-colors duration-300 bg-indigo-950 text-white shrink-0';
+        subtitle.textContent = 'بوابة التجار والمحلات • أسعار بالكرتونة والدستة';
+        subtitle.className = 'text-[11px] text-amber-300 font-medium mt-0.5';
+
+        btnRetail.className = 'py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all duration-200 text-white/80 hover:text-white';
+        btnWholesale.className = 'py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all duration-200 bg-amber-400 text-indigo-950 shadow-sm';
+      }
+
+      // Dots on toggle buttons if carts have items
+      const retailCount = getCartCount(state.retailCart);
+      const wholesaleCount = getCartCount(state.wholesaleCart);
+      document.getElementById('toggle-retail-dot').classList.toggle('hidden', retailCount === 0);
+      document.getElementById('toggle-wholesale-dot').classList.toggle('hidden', wholesaleCount === 0);
+
+      // Update Desktop Sidebar
+      const desktopCard = document.getElementById('desktop-status-card');
+      const desktopMode = document.getElementById('desktop-active-mode');
+      if (desktopCard && desktopMode) {
+        if (isRetail) {
+          desktopCard.className = 'rounded-2xl p-4 border transition-all duration-300 bg-teal-50/80 border-teal-200';
+          desktopMode.className = 'text-base font-extrabold text-teal-700 flex items-center gap-2';
+          desktopMode.innerHTML = '<span>قسم التجزئة (للأفراد)</span>';
+        } else {
+          desktopCard.className = 'rounded-2xl p-4 border transition-all duration-300 bg-indigo-50/90 border-indigo-200';
+          desktopMode.className = 'text-base font-extrabold text-indigo-900 flex items-center gap-2';
+          desktopMode.innerHTML = '<span>قسم الجملة (للتجار والمحلات)</span>';
+        }
+        document.getElementById('desktop-retail-count').textContent = `${retailCount} منتج`;
+        document.getElementById('desktop-wholesale-count').textContent = `${wholesaleCount} كرتونة`;
+      }
+
+      updateNavUI();
+    }
+
+    function updateNavUI() {
+      const isRetail = state.mode === 'retail';
+      const activeColor = isRetail ? 'text-teal-600 bg-teal-50' : 'text-indigo-900 bg-indigo-50';
+      const inactiveColor = 'text-slate-400 hover:text-slate-600';
+
+      ['home', 'categories', 'cart', 'orders'].forEach(tab => {
+        const el = document.getElementById(`nav-${tab}`);
+        el.className = `nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition ${state.page === tab ? activeColor : inactiveColor}`;
+      });
+
+      // Active Cart Badge ONLY for the active mode's cart
+      const activeCount = getCartCount(getActiveCart());
+      const badge = document.getElementById('nav-cart-badge');
+      if (activeCount > 0) {
+        badge.classList.remove('hidden');
+        badge.textContent = activeCount;
+        badge.className = `absolute -top-1.5 -left-2.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold text-white flex items-center justify-center shadow-sm ${isRetail ? 'bg-rose-500' : 'bg-amber-500 text-indigo-950'}`;
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 5. CART ACTIONS (Strictly Isolated)
+    // =========================================================================
+    function addToCart(productId, qtyToAdd = 1) {
+      const cart = getActiveCart();
+      const existing = cart.find(item => item.productId === productId);
+      const product = getProduct(productId);
+
+      if (existing) {
+        existing.qty += qtyToAdd;
+      } else {
+        cart.push({ productId, qty: qtyToAdd });
+      }
+
+      updateThemeAndChrome();
+      renderCurrentPage();
+
+      if (state.mode === 'retail') {
+        showToast(`تمت إضافة "${product.name}" إلى سلة التجزئة`, 'retail');
+      } else {
+        showToast(`تمت إضافة ${qtyToAdd} ${product.wholesaleUnit} إلى سلة الجملة`, 'wholesale');
+      }
+    }
+
+    function updateCartQty(productId, delta) {
+      const cart = getActiveCart();
+      const idx = cart.findIndex(item => item.productId === productId);
+      if (idx === -1) return;
+
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      updateThemeAndChrome();
+      renderCurrentPage();
+    }
+
+    function removeFromCart(productId) {
+      const cart = getActiveCart();
+      const idx = cart.findIndex(item => item.productId === productId);
+      if (idx !== -1) {
+        cart.splice(idx, 1);
+        updateThemeAndChrome();
+        renderCurrentPage();
+        showToast('تم حذف المنتج من السلة', 'info');
+      }
+    }
+
+    function toggleFavorite(productId, event) {
+      if (event) event.stopPropagation();
+      const idx = state.favorites.indexOf(productId);
+      if (idx === -1) {
+        state.favorites.push(productId);
+        showToast('تمت الإضافة إلى المفضلة', 'info');
+      } else {
+        state.favorites.splice(idx, 1);
+        showToast('تمت الإزالة من المفضلة', 'info');
+      }
+      renderCurrentPage();
+      if (state.activeProductModalId === productId) {
+        openProductModal(productId, state.modalQty);
+      }
+    }
+
+    // =========================================================================
+    // 6. PRODUCT CARD COMPONENT
+    // =========================================================================
+    function renderProductCard(product) {
+      const isRetail = state.mode === 'retail';
+      const cart = getActiveCart();
+      const cartItem = cart.find(i => i.productId === product.id);
+      const isFav = state.favorites.includes(product.id);
+      const unitPiecePrice = Math.round(product.wholesalePrice / product.cartonSize);
+
+      return `
+        <div onclick="openProductModal('${product.id}')" class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md transition cursor-pointer flex flex-col justify-between group">
+          <div>
+            <!-- Visual Area -->
+            <div class="relative h-28 bg-gradient-to-br ${product.visual.bg} flex items-center justify-center p-3">
+              <span class="text-4xl group-hover:scale-110 transition duration-200 drop-shadow-sm">${product.visual.emoji}</span>
+              
+              <!-- Badge -->
+              ${product.badge ? `
+                <span class="absolute top-2 right-2 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isRetail ? 'bg-rose-500 text-white' : 'bg-indigo-950 text-amber-300'} shadow-xs">
+                  ${product.badge}
+                </span>
+              ` : ''}
+
+              <!-- Favorite Button -->
+              <button onclick="toggleFavorite('${product.id}', event)" class="absolute top-2 left-2 w-7 h-7 rounded-full bg-white/85 backdrop-blur-xs flex items-center justify-center shadow-xs active:scale-90 transition">
+                <i data-lucide="heart" class="w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-slate-400'}"></i>
+              </button>
+
+              <!-- Brand Pill -->
+              <span class="absolute bottom-1.5 right-2 text-[10px] font-bold bg-white/80 backdrop-blur-xs text-slate-700 px-2 py-0.5 rounded-lg">
+                ${product.brand}
+              </span>
+            </div>
+
+            <!-- Info -->
+            <div class="p-2.5">
+              <div class="flex items-center gap-1 text-[10px] text-amber-500 font-bold mb-1">
+                <i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i>
+                <span class="text-slate-700">${product.rating}</span>
+                <span class="text-slate-400 font-normal">(${product.reviews})</span>
+              </div>
+              <h3 class="font-bold text-xs text-slate-800 leading-snug line-clamp-2 min-h-[34px]">
+                ${product.name}
+              </h3>
+
+              <!-- Pricing Area -->
+              ${isRetail ? `
+                <div class="mt-2">
+                  <div class="text-[10px] text-slate-400 font-semibold">${product.retailUnit}</div>
+                  <div class="flex items-baseline gap-1.5 mt-0.5">
+                    <span class="font-black text-sm text-teal-700">${formatPrice(product.retailPrice)}</span>
+                    ${product.retailOldPrice ? `<span class="text-[10px] text-slate-400 line-through">${product.retailOldPrice}</span>` : ''}
+                  </div>
+                </div>
+              ` : `
+                <div class="mt-2">
+                  <div class="text-[10px] text-indigo-700 font-bold bg-indigo-50 inline-block px-1.5 py-0.5 rounded-md">${product.wholesaleUnit}</div>
+                  <div class="font-black text-sm text-indigo-950 mt-1">${formatPrice(product.wholesalePrice)}</div>
+                  <div class="text-[10px] text-emerald-700 font-bold">سعر القطعة: ${unitPiecePrice} ج.م</div>
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- Quick Add / Stepper -->
+          <div class="px-2.5 pb-2.5 pt-1" onclick="event.stopPropagation()">
+            ${cartItem ? `
+              <div class="flex items-center justify-between rounded-xl p-1 ${isRetail ? 'bg-teal-50 border border-teal-200' : 'bg-indigo-50 border border-indigo-200'}">
+                <button onclick="updateCartQty('${product.id}', 1)" class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-white active:scale-90 transition ${isRetail ? 'bg-teal-600' : 'bg-indigo-900 text-amber-300'}">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                </button>
+                <span class="text-xs font-extrabold ${isRetail ? 'text-teal-800' : 'text-indigo-950'}">${cartItem.qty} ${isRetail ? '' : 'كرتونة'}</span>
+                <button onclick="updateCartQty('${product.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-600 active:scale-90 transition">
+                  <i data-lucide="${cartItem.qty === 1 ? 'trash-2' : 'minus'}" class="w-3.5 h-3.5 ${cartItem.qty === 1 ? 'text-rose-500' : ''}"></i>
+                </button>
+              </div>
+            ` : `
+              <button onclick="addToCart('${product.id}', 1)" class="w-full py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition ${isRetail ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-indigo-950 hover:bg-indigo-900 text-amber-300'}">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>${isRetail ? 'أضف للتجزئة' : 'أضف كرتونة'}</span>
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. PAGE RENDERERS
+    // =========================================================================
+    function renderCurrentPage() {
+      const container = document.getElementById('main-content');
+      if (state.page === 'home') container.innerHTML = renderHomePage();
+      else if (state.page === 'categories') container.innerHTML = renderCategoriesPage();
+      else if (state.page === 'cart') container.innerHTML = renderCartPage();
+      else if (state.page === 'orders') container.innerHTML = renderOrdersPage();
+      lucide.createIcons();
+    }
+
+    // --- HOME PAGE ---
+    function renderHomePage() {
+      const isRetail = state.mode === 'retail';
+      const query = state.searchQuery.trim().toLowerCase();
+
+      let filtered = PRODUCTS.filter(p => {
+        const matchesSearch = !query || p.name.toLowerCase().includes(query) || p.brand.toLowerCase().includes(query) || p.subCategory.toLowerCase().includes(query);
+        if (!matchesSearch) return false;
+        if (state.homeCategoryFilter === 'detergents') return p.category === 'detergents';
+        if (state.homeCategoryFilter === 'cosmetics') return p.category === 'cosmetics';
+        if (state.homeCategoryFilter === 'offers') return p.isOffer;
+        return true;
+      });
+
+      const filters = [
+        { id: 'all', label: 'الكل', icon: 'sparkles' },
+        { id: 'detergents', label: 'منظفات', icon: 'droplets' },
+        { id: 'cosmetics', label: 'تجميل', icon: 'heart' },
+        { id: 'offers', label: 'عروض', icon: 'flame' }
+      ];
+
+      return `
+        <div class="p-4 space-y-4">
+          <!-- Search Bar -->
+          <div class="relative">
+            <input
+              type="text"
+              value="${state.searchQuery}"
+              oninput="handleSearch(this.value)"
+              placeholder="ابحث عن منظفات، سيروم، شامبو..."
+              class="w-full bg-white border border-slate-200 rounded-2xl py-3 pr-10 pl-10 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${isRetail ? 'focus:ring-teal-500' : 'focus:ring-indigo-700'} shadow-xs"
+            />
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+            ${state.searchQuery ? `
+              <button onclick="handleSearch('')" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- Hero Banner tailored to Mode -->
+          ${isRetail ? `
+            <div class="rounded-3xl p-4 bg-gradient-to-l from-teal-600 via-teal-500 to-emerald-500 text-white shadow-md relative overflow-hidden">
+              <div class="relative z-10 max-w-[78%]">
+                <span class="inline-block text-[10px] font-extrabold bg-rose-500 text-white px-2.5 py-0.5 rounded-full mb-2">عروض التجزئة اليومية</span>
+                <h2 class="text-lg font-black leading-snug">خصم إضافي 10% على أول طلب</h2>
+                <p class="text-[11px] text-teal-50 mt-1">استخدم كود <strong class="bg-white/20 px-1.5 py-0.5 rounded font-mono">WELCOME10</strong> • شحن مجاني فوق 350 ج.م</p>
+              </div>
+              <div class="absolute -left-3 -bottom-3 text-6xl opacity-25 select-none">🧴</div>
+            </div>
+          ` : `
+            <div class="rounded-3xl p-4 bg-gradient-to-l from-indigo-950 via-indigo-900 to-slate-900 text-white shadow-md border border-amber-400/20 relative overflow-hidden">
+              <div class="relative z-10 max-w-[82%]">
+                <span class="inline-block text-[10px] font-extrabold bg-amber-400 text-indigo-950 px-2.5 py-0.5 rounded-full mb-2">عروض التجار والمحلات (B2B)</span>
+                <h2 class="text-lg font-black leading-snug text-amber-300">خصم كميات يصل إلى 10% تلقائياً</h2>
+                <p class="text-[11px] text-indigo-100 mt-1">3 كراتين فأكثر (-5%) • 6 كراتين فأكثر (-10%) • حد أدنى للطلب 1,500 ج.م</p>
+              </div>
+              <div class="absolute -left-2 -bottom-2 text-6xl opacity-20 select-none">📦</div>
+            </div>
+          `}
+
+          <!-- Quick Category Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            ${filters.map(f => {
+              const active = state.homeCategoryFilter === f.id;
+              const activeCls = isRetail ? 'bg-teal-600 text-white shadow-sm' : 'bg-indigo-950 text-amber-300 shadow-sm';
+              const inactiveCls = 'bg-white text-slate-600 border border-slate-200';
+              return `
+                <button onclick="setHomeFilter('${f.id}')" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition ${active ? activeCls : inactiveCls}">
+                  <i data-lucide="${f.icon}" class="w-3.5 h-3.5"></i>
+                  <span>${f.label}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Section Header -->
+          <div class="flex items-center justify-between pt-1">
+            <h3 class="font-extrabold text-sm text-slate-800">
+              ${isRetail ? 'منتجات التجزئة المتاحة' : 'منتجات الجملة (بالكرتونة والدستة)'}
+              <span class="text-xs font-semibold text-slate-400 mr-1">(${filtered.length})</span>
+            </h3>
+            <button onclick="navigate('categories')" class="text-xs font-bold ${isRetail ? 'text-teal-600' : 'text-indigo-800'} flex items-center gap-0.5">
+              <span>تصفح الأقسام</span>
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Product Grid -->
+          ${filtered.length > 0 ? `
+            <div class="grid grid-cols-2 gap-3">
+              ${filtered.map(renderProductCard).join('')}
+            </div>
+          ` : `
+            <div class="bg-white rounded-3xl p-8 text-center border border-slate-200">
+              <div class="text-4xl mb-2">🔍</div>
+              <div class="font-bold text-slate-700 text-sm">لا توجد نتائج مطابقة لـ "${state.searchQuery}"</div>
+              <button onclick="handleSearch('')" class="mt-3 text-xs font-bold text-teal-600 underline">عرض كل المنتجات</button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      renderCurrentPage();
+    }
+
+    function setHomeFilter(filterId) {
+      state.homeCategoryFilter = filterId;
+      renderCurrentPage();
+    }
+
+    // --- CATEGORIES PAGE ---
+    function renderCategoriesPage() {
+      const isRetail = state.mode === 'retail';
+      const subCats = state.catMainTab === 'detergents'
+        ? ['الكل', 'غسيل', 'مطبخ', 'أرضيات']
+        : ['الكل', 'بشرة', 'شعر', 'عناية شخصية'];
+
+      let items = PRODUCTS.filter(p => p.category === state.catMainTab);
+      if (state.catSubFilter !== 'الكل') {
+        items = items.filter(p => p.subCategory === state.catSubFilter);
+      }
+
+      // Sorting
+      items = [...items].sort((a, b) => {
+        const priceA = isRetail ? a.retailPrice : a.wholesalePrice;
+        const priceB = isRetail ? b.retailPrice : b.wholesalePrice;
+        if (state.catSort === 'price_asc') return priceA - priceB;
+        if (state.catSort === 'price_desc') return priceB - priceA;
+        return b.reviews - a.reviews;
+      });
+
+      return `
+        <div class="p-4 space-y-4">
+          <!-- Main Category Tabs -->
+          <div class="bg-white p-1.5 rounded-2xl border border-slate-200 grid grid-cols-2 gap-1.5">
+            <button onclick="setCatMainTab('detergents')" class="py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition ${state.catMainTab === 'detergents' ? (isRetail ? 'bg-teal-600 text-white shadow-sm' : 'bg-indigo-950 text-amber-300 shadow-sm') : 'text-slate-600 hover:bg-slate-50'}">
+              <span>🧼</span>
+              <span>المنظفات</span>
+            </button>
+            <button onclick="setCatMainTab('cosmetics')" class="py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition ${state.catMainTab === 'cosmetics' ? (isRetail ? 'bg-teal-600 text-white shadow-sm' : 'bg-indigo-950 text-amber-300 shadow-sm') : 'text-slate-600 hover:bg-slate-50'}">
+              <span>💄</span>
+              <span>مستحضرات التجميل</span>
+            </button>
+          </div>
+
+          <!-- Sub-category Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            ${subCats.map(sub => {
+              const active = state.catSubFilter === sub;
+              return `
+                <button onclick="setCatSubFilter('${sub}')" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${active ? (isRetail ? 'bg-teal-100 text-teal-800 border border-teal-300' : 'bg-indigo-100 text-indigo-900 border border-indigo-300') : 'bg-white text-slate-600 border border-slate-200'}">
+                  ${sub}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Sort Bar -->
+          <div class="flex items-center justify-between bg-white px-3 py-2 rounded-2xl border border-slate-200/80">
+            <span class="text-xs font-bold text-slate-500">عدد المنتجات: <strong class="text-slate-800">${items.length}</strong></span>
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-slate-400"></i>
+              <select onchange="setCatSort(this.value)" class="text-xs font-bold text-slate-700 bg-transparent focus:outline-none">
+                <option value="popular" ${state.catSort === 'popular' ? 'selected' : ''}>الأكثر مبيعاً</option>
+                <option value="price_asc" ${state.catSort === 'price_asc' ? 'selected' : ''}>الأقل سعراً</option>
+                <option value="price_desc" ${state.catSort === 'price_desc' ? 'selected' : ''}>الأعلى سعراً</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Grid -->
+          <div class="grid grid-cols-2 gap-3">
+            ${items.map(renderProductCard).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setCatMainTab(tab) {
+      state.catMainTab = tab;
+      state.catSubFilter = 'الكل';
+      renderCurrentPage();
+    }
+    function setCatSubFilter(sub) {
+      state.catSubFilter = sub;
+      renderCurrentPage();
+    }
+    function setCatSort(sort) {
+      state.catSort = sort;
+      renderCurrentPage();
+    }
+
+    // --- CART PAGE ---
+    function renderCartPage() {
+      const isRetail = state.mode === 'retail';
+      const cart = getActiveCart();
+      const otherCart = getOtherCart();
+      const otherCount = getCartCount(otherCart);
+      const otherMode = isRetail ? 'wholesale' : 'retail';
+      const otherModeLabel = isRetail ? 'سلة الجملة' : 'سلة التجزئة';
+
+      // Calculate totals
+      let subtotal = 0;
+      let bulkSavings = 0;
+      cart.forEach(item => {
+        const p = getProduct(item.productId);
+        if (isRetail) {
+          subtotal += p.retailPrice * item.qty;
+        } else {
+          const baseTotal = p.wholesalePrice * item.qty;
+          const discountedUnit = getWholesaleItemUnitPrice(p, item.qty);
+          const actualTotal = discountedUnit * item.qty;
+          subtotal += actualTotal;
+          bulkSavings += (baseTotal - actualTotal);
+        }
+      });
+
+      const activePromo = isRetail ? state.promoRetail : state.promoWholesale;
+      const promoDiscount = activePromo ? Math.round(subtotal * 0.10) : 0;
+      const afterPromo = Math.max(0, subtotal - promoDiscount);
+
+      const freeDeliveryThreshold = isRetail ? RETAIL_FREE_DELIVERY : WHOLESALE_FREE_DELIVERY;
+      const deliveryFee = cart.length === 0 ? 0 : (afterPromo >= freeDeliveryThreshold ? 0 : (isRetail ? RETAIL_DELIVERY_FEE : WHOLESALE_DELIVERY_FEE));
+      const grandTotal = afterPromo + deliveryFee;
+
+      // Wholesale min order check
+      const minOrderRemaining = isRetail ? 0 : Math.max(0, WHOLESALE_MIN_ORDER - subtotal);
+      const minOrderPercent = isRetail ? 100 : Math.min(100, Math.round((subtotal / WHOLESALE_MIN_ORDER) * 100));
+      const canCheckout = cart.length > 0 && (isRetail || subtotal >= WHOLESALE_MIN_ORDER);
+
+      return `
+        <div class="p-4 space-y-3.5">
+          <!-- Cart Title -->
+          <div class="flex items-center justify-between">
+            <h2 class="font-black text-base ${isRetail ? 'text-teal-800' : 'text-indigo-950'} flex items-center gap-2">
+              <i data-lucide="${isRetail ? 'shopping-bag' : 'package'}" class="w-5 h-5"></i>
+              <span>${isRetail ? 'سلة التجزئة' : 'سلة الجملة'}</span>
+            </h2>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${isRetail ? 'bg-teal-100 text-teal-800' : 'bg-indigo-100 text-indigo-900'}">
+              ${getCartCount(cart)} ${isRetail ? 'قطعة' : 'كرتونة'}
+            </span>
+          </div>
+
+          <!-- Mandatory Separation Notice Banner -->
+          <div class="p-3 rounded-2xl border flex items-start gap-2.5 text-xs leading-relaxed ${isRetail ? 'bg-teal-50/80 border-teal-200 text-teal-900' : 'bg-indigo-50/90 border-indigo-200 text-indigo-950'}">
+            <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5 ${isRetail ? 'text-teal-600' : 'text-indigo-700'}"></i>
+            <div>
+              <strong>تنبيه:</strong> كل سلة مستقلة بقسمها ولا يمكن دمج منتجات الجملة والتجزئة في طلب واحد.
+            </div>
+          </div>
+
+          <!-- Other Cart Waiting Pill -->
+          ${otherCount > 0 ? `
+            <button onclick="switchMode('${otherMode}')" class="w-full p-3 rounded-2xl border-2 border-dashed flex items-center justify-between text-right transition active:scale-[0.98] ${isRetail ? 'bg-amber-50 border-amber-300 text-indigo-950' : 'bg-rose-50 border-rose-300 text-teal-900'}">
+              <div class="flex items-center gap-2 text-xs font-bold">
+                <span class="w-2.5 h-2.5 rounded-full animate-pulse ${isRetail ? 'bg-indigo-600' : 'bg-teal-600'}"></span>
+                <span>لديك <strong>${otherCount}</strong> منتجات في ${otherModeLabel} — اضغط للتبديل والطلب بشكل منفصل</span>
+              </div>
+              <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
+            </button>
+          ` : ''}
+
+          <!-- Wholesale Minimum Order Progress Bar -->
+          ${!isRetail ? `
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                <span class="text-slate-700">الحد الأدنى لطلب الجملة (1,500 ج.م)</span>
+                <span class="${minOrderRemaining === 0 ? 'text-emerald-600' : 'text-amber-600'}">${minOrderPercent}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full transition-all duration-300 rounded-full ${minOrderRemaining === 0 ? 'bg-emerald-500' : 'bg-amber-500'}" style="width: ${minOrderPercent}%"></div>
+              </div>
+              <div class="text-[11px] font-semibold mt-1.5 ${minOrderRemaining === 0 ? 'text-emerald-700' : 'text-slate-500'}">
+                ${minOrderRemaining === 0
+                  ? '✅ ممتاز! وصلت للحد الأدنى ويمكنك إتمام طلب الجملة الآن.'
+                  : `متبقي <strong>${formatPrice(minOrderRemaining)}</strong> لإتمام طلب الجملة.`}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Cart Items or Empty State -->
+          ${cart.length === 0 ? `
+            <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 space-y-3">
+              <div class="w-16 h-16 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-3xl">
+                ${isRetail ? '🛍️' : '📦'}
+              </div>
+              <div class="font-extrabold text-slate-800 text-sm">
+                ${isRetail ? 'سلة التجزئة فارغة حالياً' : 'سلة الجملة فارغة حالياً'}
+              </div>
+              <p class="text-xs text-slate-500">تصفح المنتجات وأضف ما تحتاجه إلى ${isRetail ? 'سلة التجزئة' : 'سلة الجملة'}.</p>
+              <button onclick="navigate('home')" class="px-5 py-2.5 rounded-2xl text-xs font-extrabold text-white ${isRetail ? 'bg-teal-600' : 'bg-indigo-950 text-amber-300'}">
+                تصفح المنتجات الآن
+              </button>
+            </div>
+          ` : `
+            <!-- Items List -->
+            <div class="space-y-2.5">
+              ${cart.map(item => {
+                const p = getProduct(item.productId);
+                const unitPrice = isRetail ? p.retailPrice : getWholesaleItemUnitPrice(p, item.qty);
+                const discPct = isRetail ? 0 : getWholesaleDiscountPercent(item.qty);
+                const lineTotal = unitPrice * item.qty;
+
+                return `
+                  <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center gap-3 shadow-xs">
+                    <div class="w-16 h-16 rounded-xl bg-gradient-to-br ${p.visual.bg} flex items-center justify-center text-2xl shrink-0">
+                      ${p.visual.emoji}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-start justify-between gap-2">
+                        <h4 class="font-bold text-xs text-slate-800 leading-snug line-clamp-2">${p.name}</h4>
+                        <button onclick="removeFromCart('${p.id}')" class="text-slate-400 hover:text-rose-500 p-1">
+                          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
+                      <div class="text-[10px] text-slate-500 font-semibold mt-0.5">
+                        ${isRetail ? p.retailUnit : p.wholesaleUnit}
+                        ${discPct > 0 ? `<span class="mr-1 text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-bold">خصم كمية -${discPct}%</span>` : ''}
+                      </div>
+                      <div class="flex items-center justify-between mt-2">
+                        <div class="font-black text-xs ${isRetail ? 'text-teal-700' : 'text-indigo-950'}">
+                          ${formatPrice(lineTotal)}
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-100 rounded-xl p-0.5">
+                          <button onclick="updateCartQty('${p.id}', 1)" class="w-6 h-6 rounded-lg bg-white shadow-xs flex items-center justify-center text-slate-700 font-bold">
+                            <i data-lucide="plus" class="w-3 h-3"></i>
+                          </button>
+                          <span class="text-xs font-extrabold px-1">${item.qty}</span>
+                          <button onclick="updateCartQty('${p.id}', -1)" class="w-6 h-6 rounded-lg bg-white shadow-xs flex items-center justify-center text-slate-700 font-bold">
+                            <i data-lucide="minus" class="w-3 h-3"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Promo Code Box -->
+            <div class="bg-white rounded-2xl p-3 border border-slate-200 flex items-center gap-2">
+              <input id="promo-input" type="text" placeholder="كود الخصم (جرب WELCOME10)" value="${activePromo || ''}" class="flex-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none uppercase" />
+              <button onclick="applyPromoCode()" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white ${isRetail ? 'bg-teal-600' : 'bg-indigo-950 text-amber-300'}">
+                تطبيق
+              </button>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2 text-xs">
+              <div class="flex justify-between text-slate-600 font-semibold">
+                <span>المجموع الفرعي</span>
+                <span>${formatPrice(subtotal)}</span>
+              </div>
+              ${bulkSavings > 0 ? `
+                <div class="flex justify-between text-emerald-700 font-bold">
+                  <span>توفير خصم الكميات</span>
+                  <span>- ${formatPrice(bulkSavings)}</span>
+                </div>
+              ` : ''}
+              ${promoDiscount > 0 ? `
+                <div class="flex justify-between text-rose-600 font-bold">
+                  <span>خصم الكود (${activePromo})</span>
+                  <span>- ${formatPrice(promoDiscount)}</span>
+                </div>
+              ` : ''}
+              <div class="flex justify-between text-slate-600 font-semibold">
+                <span>مصاريف التوصيل ${deliveryFee === 0 ? '<span class="text-emerald-600 font-bold">(مجاني)</span>' : ''}</span>
+                <span>${deliveryFee === 0 ? '0 ج.م' : formatPrice(deliveryFee)}</span>
+              </div>
+              <div class="border-t border-slate-200 pt-2.5 mt-2 flex justify-between text-sm font-black text-slate-900">
+                <span>الإجمالي النهائي</span>
+                <span class="${isRetail ? 'text-teal-700' : 'text-indigo-950'}">${formatPrice(grandTotal)}</span>
+              </div>
+            </div>
+
+            <!-- Checkout Button -->
+            <button
+              onclick="${canCheckout ? 'openCheckoutModal()' : `showToast('يجب الوصول للحد الأدنى لطلب الجملة (1,500 ج.م) أولاً', 'warning')`}"
+              class="w-full py-3.5 rounded-2xl text-sm font-black shadow-md transition active:scale-[0.98] flex items-center justify-center gap-2 ${canCheckout ? (isRetail ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-indigo-950 hover:bg-indigo-900 text-amber-300') : 'bg-slate-300 text-slate-500 cursor-not-allowed'}"
+            >
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+              <span>${isRetail ? 'إتمام طلب التجزئة' : 'إتمام طلب الجملة'} (${formatPrice(grandTotal)})</span>
+            </button>
+          `}
+        </div>
+      `;
+    }
+
+    function applyPromoCode() {
+      const input = document.getElementById('promo-input');
+      const code = (input?.value || '').trim().toUpperCase();
+      if (code === 'WELCOME10') {
+        if (state.mode === 'retail') state.promoRetail = code;
+        else state.promoWholesale = code;
+        showToast('تم تفعيل كود الخصم 10% بنجاح!', 'info');
+        renderCurrentPage();
+      } else if (!code) {
+        if (state.mode === 'retail') state.promoRetail = null;
+        else state.promoWholesale = null;
+        renderCurrentPage();
+      } else {
+        showToast('كود الخصم غير صحيح، جرب WELCOME10', 'error');
+      }
+    }
+
+    // --- ORDERS & FAVORITES PAGE ---
+    function renderOrdersPage() {
+      const isRetail = state.mode === 'retail';
+      const favProducts = PRODUCTS.filter(p => state.favorites.includes(p.id));
+
+      return `
+        <div class="p-4 space-y-4">
+          <!-- Sub-tabs -->
+          <div class="bg-white p-1.5 rounded-2xl border border-slate-200 grid grid-cols-2 gap-1.5">
+            <button onclick="setOrdersTab('orders')" class="py-2 rounded-xl text-xs font-extrabold transition ${state.ordersTab === 'orders' ? (isRetail ? 'bg-teal-600 text-white' : 'bg-indigo-950 text-amber-300') : 'text-slate-600'}">
+              طلباتي (${state.orders.length})
+            </button>
+            <button onclick="setOrdersTab('favorites')" class="py-2 rounded-xl text-xs font-extrabold transition ${state.ordersTab === 'favorites' ? (isRetail ? 'bg-teal-600 text-white' : 'bg-indigo-950 text-amber-300') : 'text-slate-600'}">
+              المفضلة (${favProducts.length})
+            </button>
+          </div>
+
+          ${state.ordersTab === 'orders' ? `
+            ${state.orders.length === 0 ? `
+              <div class="bg-white rounded-3xl p-8 text-center border border-slate-200">
+                <div class="text-4xl mb-2">📋</div>
+                <div class="font-bold text-slate-700 text-sm">لا توجد طلبات سابقة بعد</div>
+              </div>
+            ` : `
+              <div class="space-y-3">
+                ${state.orders.map(order => {
+                  const isOrdRetail = order.mode === 'retail';
+                  return `
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                          <span class="font-black text-xs text-slate-900">#${order.id}</span>
+                          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isOrdRetail ? 'bg-teal-100 text-teal-800' : 'bg-indigo-950 text-amber-300'}">
+                            ${isOrdRetail ? 'طلب تجزئة' : 'طلب جملة'}
+                          </span>
+                        </div>
+                        <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg">${order.status}</span>
+                      </div>
+
+                      <div class="text-[11px] text-slate-500 flex items-center justify-between">
+                        <span>${order.customerName} ${order.shopName ? `• ${order.shopName}` : ''}</span>
+                        <span>${order.date}</span>
+                      </div>
+
+                      <div class="bg-slate-50 rounded-xl p-2.5 space-y-1 text-xs">
+                        ${order.items.map(it => `
+                          <div class="flex justify-between text-slate-700">
+                            <span class="truncate max-w-[70%]">${it.qty} × ${it.name}</span>
+                            <span class="font-bold">${formatPrice(it.price * it.qty)}</span>
+                          </div>
+                        `).join('')}
+                      </div>
+
+                      <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-xs">
+                        <span class="text-slate-500 font-semibold">${order.paymentMethod}</span>
+                        <span class="font-black text-sm ${isOrdRetail ? 'text-teal-700' : 'text-indigo-950'}">${formatPrice(order.total)}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          ` : `
+            ${favProducts.length === 0 ? `
+              <div class="bg-white rounded-3xl p-8 text-center border border-slate-200">
+                <div class="text-4xl mb-2">🤍</div>
+                <div class="font-bold text-slate-700 text-sm">قائمة المفضلة فارغة</div>
+              </div>
+            ` : `
+              <div class="grid grid-cols-2 gap-3">
+                ${favProducts.map(renderProductCard).join('')}
+              </div>
+            `}
+          `}
+        </div>
+      `;
+    }
+
+    function setOrdersTab(tab) {
+      state.ordersTab = tab;
+      renderCurrentPage();
+    }
+
+    // =========================================================================
+    // 8. PRODUCT DETAIL MODAL
+    // =========================================================================
+    function openProductModal(productId, presetQty = 1) {
+      const p = getProduct(productId);
+      if (!p) return;
+      state.activeProductModalId = productId;
+      state.modalQty = presetQty;
+
+      const isRetail = state.mode === 'retail';
+      const isFav = state.favorites.includes(p.id);
+      const unitPiecePrice = Math.round(p.wholesalePrice / p.cartonSize);
+      const currentWholesaleUnit = getWholesaleItemUnitPrice(p, state.modalQty);
+
+      const modal = document.getElementById('product-modal');
+      const content = document.getElementById('product-modal-content');
+
+      content.innerHTML = `
+        <div class="relative">
+          <!-- Top Visual -->
+          <div class="h-44 bg-gradient-to-br ${p.visual.bg} flex items-center justify-center relative">
+            <span class="text-7xl drop-shadow-md">${p.visual.emoji}</span>
+            <button onclick="closeProductModal()" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center text-slate-700 shadow-sm">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <button onclick="toggleFavorite('${p.id}')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow-sm">
+              <i data-lucide="heart" class="w-5 h-5 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-slate-500'}"></i>
+            </button>
+            <span class="absolute bottom-3 right-4 text-xs font-extrabold bg-white/90 text-slate-800 px-3 py-1 rounded-xl shadow-xs">
+              ${p.brand}
+            </span>
+          </div>
+
+          <div class="p-4 space-y-4">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isRetail ? 'bg-teal-50 text-teal-700' : 'bg-indigo-50 text-indigo-800'}">
+                  ${p.category === 'detergents' ? 'منظفات' : 'مستحضرات تجميل'} • ${p.subCategory}
+                </span>
+                <div class="flex items-center gap-1 text-xs font-bold text-slate-700">
+                  <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+                  <span>${p.rating}</span>
+                  <span class="text-slate-400 font-normal">(${p.reviews} تقييم)</span>
+                </div>
+              </div>
+              <h2 class="text-lg font-black text-slate-900 mt-2 leading-snug">${p.name}</h2>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${p.description}</p>
+            </div>
+
+            <!-- Active Section Pricing Box -->
+            ${isRetail ? `
+              <div class="p-3.5 rounded-2xl bg-teal-50/80 border border-teal-200 flex items-center justify-between">
+                <div>
+                  <div class="text-[11px] font-bold text-teal-700">سعر التجزئة (${p.retailUnit})</div>
+                  <div class="flex items-baseline gap-2 mt-0.5">
+                    <span class="text-xl font-black text-teal-800">${formatPrice(p.retailPrice)}</span>
+                    ${p.retailOldPrice ? `<span class="text-xs text-slate-400 line-through">${formatPrice(p.retailOldPrice)}</span>` : ''}
+                  </div>
+                </div>
+                <span class="text-[11px] font-bold bg-white text-emerald-700 px-2.5 py-1 rounded-xl border border-emerald-200">متوفر للشحن السريع</span>
+              </div>
+            ` : `
+              <div class="p-3.5 rounded-2xl bg-indigo-50/90 border border-indigo-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-[11px] font-bold text-indigo-700">سعر الجملة (${p.wholesaleUnit})</div>
+                    <div class="text-xl font-black text-indigo-950 mt-0.5">${formatPrice(currentWholesaleUnit)}</div>
+                  </div>
+                  <div class="text-left">
+                    <div class="text-[10px] text-slate-500 font-semibold">سعر القطعة داخل الكرتونة</div>
+                    <div class="text-xs font-black text-emerald-700">${Math.round(currentWholesaleUnit / p.cartonSize)} ج.م</div>
+                  </div>
+                </div>
+
+                <!-- Bulk Tier Table -->
+                <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                  <div class="p-2 rounded-xl border ${state.modalQty < 3 ? 'bg-indigo-950 text-amber-300 border-indigo-950 font-extrabold' : 'bg-white text-slate-600 border-slate-200'}">
+                    <div>1 - 2 كرتونة</div>
+                    <div class="mt-0.5">${formatPrice(p.wholesalePrice)}</div>
+                  </div>
+                  <div class="p-2 rounded-xl border ${state.modalQty >= 3 && state.modalQty < 6 ? 'bg-indigo-950 text-amber-300 border-indigo-950 font-extrabold' : 'bg-white text-slate-600 border-slate-200'}">
+                    <div>3 - 5 (-5%)</div>
+                    <div class="mt-0.5">${formatPrice(Math.round(p.wholesalePrice * 0.95))}</div>
+                  </div>
+                  <div class="p-2 rounded-xl border ${state.modalQty >= 6 ? 'bg-indigo-950 text-amber-300 border-indigo-950 font-extrabold' : 'bg-white text-slate-600 border-slate-200'}">
+                    <div>6+ (-10%)</div>
+                    <div class="mt-0.5">${formatPrice(Math.round(p.wholesalePrice * 0.90))}</div>
+                  </div>
+                </div>
+              </div>
+            `}
+
+            <!-- Specs -->
+            <div class="space-y-1.5">
+              <div class="text-xs font-extrabold text-slate-800">المميزات والمواصفات:</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${p.specs.map(s => `<span class="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-xl">${s}</span>`).join('')}
+              </div>
+            </div>
+
+            <!-- Cross-Section Info & Switch Notice -->
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+              <div class="text-[11px] text-slate-600 leading-snug">
+                ${isRetail
+                  ? `متوفر أيضاً في <strong>قسم الجملة</strong> بسعر <strong>${formatPrice(p.wholesalePrice)}</strong> (${p.wholesaleUnit} - ${unitPiecePrice} ج.م/قطعة).`
+                  : `متوفر أيضاً بالقطعة في <strong>قسم التجزئة</strong> بسعر <strong>${formatPrice(p.retailPrice)}</strong>.`}
+              </div>
+              <button onclick="switchModeFromModal('${isRetail ? 'wholesale' : 'retail'}')" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border transition ${isRetail ? 'bg-indigo-50 text-indigo-900 border-indigo-200' : 'bg-teal-50 text-teal-800 border-teal-200'}">
+                تبديل القسم
+              </button>
+            </div>
+
+            <!-- Quantity & Add CTA -->
+            <div class="flex items-center gap-3 pt-1 pb-2">
+              <div class="flex items-center gap-2 bg-slate-100 rounded-2xl p-1.5">
+                <button onclick="changeModalQty(1)" class="w-8 h-8 rounded-xl bg-white shadow-xs flex items-center justify-center font-bold text-slate-800">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+                <span class="text-sm font-black w-7 text-center">${state.modalQty}</span>
+                <button onclick="changeModalQty(-1)" class="w-8 h-8 rounded-xl bg-white shadow-xs flex items-center justify-center font-bold text-slate-800">
+                  <i data-lucide="minus" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <button onclick="addModalProductToCart()" class="flex-1 py-3.5 rounded-2xl text-xs font-black shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2 ${isRetail ? 'bg-teal-600 text-white' : 'bg-indigo-950 text-amber-300'}">
+                <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                <span>${isRetail ? 'أضف إلى سلة التجزئة' : 'أضف إلى سلة الجملة'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function changeModalQty(delta) {
+      state.modalQty = Math.max(1, state.modalQty + delta);
+      openProductModal(state.activeProductModalId, state.modalQty);
+    }
+
+    function addModalProductToCart() {
+      addToCart(state.activeProductModalId, state.modalQty);
+      closeProductModal();
+    }
+
+    function switchModeFromModal(targetMode) {
+      const pid = state.activeProductModalId;
+      switchMode(targetMode);
+      openProductModal(pid, 1);
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.add('hidden');
+      state.activeProductModalId = null;
+    }
+
+    // =========================================================================
+    // 9. CHECKOUT & ORDER CONFIRMATION FLOW
+    // =========================================================================
+    function openCheckoutModal() {
+      const isRetail = state.mode === 'retail';
+      const cart = getActiveCart();
+      if (cart.length === 0) return;
+
+      let subtotal = 0;
+      cart.forEach(item => {
+        const p = getProduct(item.productId);
+        subtotal += isRetail ? p.retailPrice * item.qty : getWholesaleItemUnitPrice(p, item.qty) * item.qty;
+      });
+      const activePromo = isRetail ? state.promoRetail : state.promoWholesale;
+      const promoDiscount = activePromo ? Math.round(subtotal * 0.10) : 0;
+      const afterPromo = Math.max(0, subtotal - promoDiscount);
+      const freeThreshold = isRetail ? RETAIL_FREE_DELIVERY : WHOLESALE_FREE_DELIVERY;
+      const deliveryFee = afterPromo >= freeThreshold ? 0 : (isRetail ? RETAIL_DELIVERY_FEE : WHOLESALE_DELIVERY_FEE);
+      const grandTotal = afterPromo + deliveryFee;
+
+      const modal = document.getElementById('checkout-modal');
+      const content = document.getElementById('checkout-modal-content');
+
+      content.innerHTML = `
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-black text-base ${isRetail ? 'text-teal-800' : 'text-indigo-950'}">
+                ${isRetail ? 'تأكيد طلب التجزئة' : 'تأكيد طلب الجملة (B2B)'}
+              </h3>
+              <p class="text-[11px] text-slate-500">سيتم تفريغ ${isRetail ? 'سلة التجزئة' : 'سلة الجملة'} فقط بعد التأكيد.</p>
+            </div>
+            <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <form onsubmit="submitOrder(event, ${grandTotal})" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الاسم بالكامل</label>
+              <input id="chk-name" required type="text" placeholder="مثال: محمد أحمد علي" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 ${isRetail ? 'focus:ring-teal-500' : 'focus:ring-indigo-700'}" />
+            </div>
+
+            ${!isRetail ? `
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم المحل / النشاط التجاري</label>
+                <input id="chk-shop" required type="text" placeholder="مثال: ماركت البركة للمنظفات" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-700" />
+              </div>
+            ` : ''}
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">رقم الموبايل</label>
+              <input id="chk-phone" required type="tel" placeholder="01xxxxxxxxx" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 ${isRetail ? 'focus:ring-teal-500' : 'focus:ring-indigo-700'}" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">عنوان التوصيل بالتفصيل</label>
+              <input id="chk-address" required type="text" placeholder="المدينة، الشارع، رقم العقار" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 ${isRetail ? 'focus:ring-teal-500' : 'focus:ring-indigo-700'}" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">طريقة الدفع</label>
+              <div class="grid grid-cols-3 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="payment" value="كاش عند الاستلام" checked class="peer hidden" />
+                  <div class="p-2.5 rounded-xl border border-slate-200 text-center text-[11px] font-bold peer-checked:border-teal-600 peer-checked:bg-teal-50 peer-checked:text-teal-800">
+                    💵 كاش
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="payment" value="فودافون كاش" class="peer hidden" />
+                  <div class="p-2.5 rounded-xl border border-slate-200 text-center text-[11px] font-bold peer-checked:border-teal-600 peer-checked:bg-teal-50 peer-checked:text-teal-800">
+                    📱 فودافون كاش
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="payment" value="بطاقة بنكية" class="peer hidden" />
+                  <div class="p-2.5 rounded-xl border border-slate-200 text-center text-[11px] font-bold peer-checked:border-teal-600 peer-checked:bg-teal-50 peer-checked:text-teal-800">
+                    💳 بطاقة
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-3 flex items-center justify-between text-xs font-black">
+              <span class="text-slate-600">الإجمالي المطلوب:</span>
+              <span class="text-base ${isRetail ? 'text-teal-700' : 'text-indigo-950'}">${formatPrice(grandTotal)}</span>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 rounded-2xl text-sm font-black shadow-md active:scale-[0.98] transition ${isRetail ? 'bg-teal-600 text-white' : 'bg-indigo-950 text-amber-300'}">
+              تأكيد وإرسال الطلب الآن
+            </button>
+          </form>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function submitOrder(event, grandTotal) {
+      event.preventDefault();
+      const isRetail = state.mode === 'retail';
+      const cart = getActiveCart();
+      const name = document.getElementById('chk-name').value.trim();
+      const shopName = !isRetail ? document.getElementById('chk-shop').value.trim() : null;
+      const payment = document.querySelector('input[name="payment"]:checked').value;
+
+      const orderItems = cart.map(item => {
+        const p = getProduct(item.productId);
+        return {
+          name: p.name,
+          qty: item.qty,
+          unit: isRetail ? p.retailUnit : p.wholesaleUnit,
+          price: isRetail ? p.retailPrice : getWholesaleItemUnitPrice(p, item.qty)
+        };
+      });
+
+      const orderId = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+      state.orders.unshift({
+        id: orderId,
+        mode: state.mode,
+        date: 'الآن',
+        status: 'قيد التجهيز',
+        customerName: name,
+        shopName: shopName,
+        paymentMethod: payment,
+        total: grandTotal,
+        items: orderItems
+      });
+
+      // CLEAR ONLY THE ACTIVE SECTION'S CART!
+      if (isRetail) {
+        state.retailCart = [];
+        state.promoRetail = null;
+      } else {
+        state.wholesaleCart = [];
+        state.promoWholesale = null;
+      }
+
+      updateThemeAndChrome();
+
+      // Show Success State inside Checkout Modal
+      const content = document.getElementById('checkout-modal-content');
+      const otherCount = getCartCount(getOtherCart());
+      content.innerHTML = `
+        <div class="p-6 text-center space-y-4 animate-fade-in">
+          <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="check-circle-2" class="w-10 h-10"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-slate-900">تم استلام طلبك بنجاح!</h3>
+            <p class="text-xs text-slate-500 mt-1">
+              رقم الطلب: <strong class="text-slate-800">#${orderId}</strong> (${isRetail ? 'طلب تجزئة' : 'طلب جملة'})
+            </p>
+          </div>
+          ${otherCount > 0 ? `
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-semibold">
+              ملاحظة: سلة ${isRetail ? 'الجملة' : 'التجزئة'} ما زالت محتفظة بـ (${otherCount}) منتجات كما هي دون تغيير.
+            </div>
+          ` : ''}
+          <div class="flex gap-2 pt-2">
+            <button onclick="closeCheckoutModal(); navigate('orders');" class="flex-1 py-3 rounded-2xl text-xs font-black text-white ${isRetail ? 'bg-teal-600' : 'bg-indigo-950 text-amber-300'}">
+              متابعة طلباتي
+            </button>
+            <button onclick="closeCheckoutModal(); navigate('home');" class="flex-1 py-3 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700">
+              العودة للرئيسية
+            </button>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+      renderCurrentPage();
+    }
+
+    // Close modals on backdrop click
+    document.getElementById('product-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'product-modal') closeProductModal();
+    });
+    document.getElementById('checkout-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'checkout-modal') closeCheckoutModal();
+    });
+
+    // =========================================================================
+    // 10. INITIALIZE APP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateThemeAndChrome();
+      renderCurrentPage();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
