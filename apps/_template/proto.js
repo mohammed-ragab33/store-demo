@@ -9,6 +9,15 @@
      data-toast="تمت الإضافة"  show a toast
      data-fill="key"          element text is filled from PROTO.state[key]
      data-set="key=value"     set PROTO.state[key] and refresh data-fill elements
+   Search & filter (works for any list):
+     <div data-list-id="meds"> ... <div data-cat="cold" data-keywords="باراسيتامول"> ... </div>
+     <input data-search="meds">                    live search (Arabic-normalized) over items' text + data-keywords
+     <div data-filter-for="meds"><span data-filter="all" class="chip selected">الكل</span><span data-filter="cold">…</span></div>
+     <div data-filter-section> heading + items </div>  hidden automatically when none of its items match
+     <div data-empty="meds" style="display:none">مفيش نتايج</div>
+     data-go="meds" data-focus="meds"             navigate then focus that list's search box
+     data-go="meds" data-pick="meds:cold"         navigate and preselect a filter chip
+     data-go="menu" data-scroll="section-id"      navigate then scroll to an element
 */
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
@@ -61,8 +70,43 @@
   }
 
   function go(name) {
-    if (location.hash.slice(1) === name) show(name); else location.hash = name;
+    if (location.hash.slice(1) !== name) history.pushState(null, '', '#' + name);
+    show(name);
   }
+
+  // ---------- Search & filter ----------
+  const norm = t => (t || '').toLowerCase()
+    .replace(/[ً-ْـ]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .replace(/\s+/g, ' ').trim();
+  function applyFilter(id) {
+    const list = $(`[data-list-id="${id}"]`);
+    if (!list) return;
+    const chip = $(`[data-filter-for="${id}"] [data-filter].selected`);
+    const cat = chip ? chip.dataset.filter : 'all';
+    const input = $(`[data-search="${id}"]`);
+    const q = norm(input && input.value);
+    let shown = 0;
+    $$('[data-cat]', list).forEach(it => {
+      const okCat = cat === 'all' || it.dataset.cat.split(' ').includes(cat);
+      const okQ = !q || q.split(' ').every(w => norm(it.textContent + ' ' + (it.dataset.keywords || '')).includes(w));
+      it.style.display = okCat && okQ ? '' : 'none';
+      if (okCat && okQ) shown++;
+    });
+    $$('[data-filter-section]', list).forEach(sec => {
+      sec.style.display = $$('[data-cat]', sec).some(i => i.style.display !== 'none') ? '' : 'none';
+    });
+    const empty = $(`[data-empty="${id}"]`);
+    if (empty) empty.style.display = shown ? 'none' : '';
+  }
+  function pickFilter(id, cat) {
+    $$(`[data-filter-for="${id}"] [data-filter]`).forEach(c => c.classList.toggle('selected', c.dataset.filter === cat));
+    applyFilter(id);
+  }
+  document.addEventListener('input', e => {
+    const inp = e.target.closest('[data-search]');
+    if (inp) applyFilter(inp.dataset.search);
+  });
 
   function showToast(text) {
     toast.textContent = text;
@@ -90,6 +134,8 @@
   }
 
   document.addEventListener('click', e => {
+    const f = e.target.closest('[data-filter]');
+    if (f) { const g = f.closest('[data-filter-for]'); if (g) pickFilter(g.dataset.filterFor, f.dataset.filter); }
     const el = e.target.closest('[data-go],[data-back],[data-tab],[data-sheet],[data-close],[data-toast],[data-set]');
     if (!el) { if (e.target === backdrop) closeSheet(); return; }
     if (el.dataset.set) {
@@ -105,9 +151,12 @@
     if (el.hasAttribute('data-back')) history.length > 1 ? history.back() : go(screens[0].dataset.screen);
     const dest = el.dataset.go || el.dataset.tab;
     if (dest) go(dest);
+    if (el.dataset.pick) { const [id, cat] = el.dataset.pick.split(':'); pickFilter(id, cat); }
+    if (el.dataset.focus) { const inp = $(`[data-search="${el.dataset.focus}"]`); if (inp) inp.focus(); }
+    if (el.dataset.scroll) { const t = document.getElementById(el.dataset.scroll); if (t) t.scrollIntoView({ block: 'start' }); }
   });
 
   window.addEventListener('hashchange', () => show(location.hash.slice(1)));
-  window.proto = { go, toast: showToast, openSheet, closeSheet, refresh, state: cfg.state };
+  window.proto = { go, toast: showToast, openSheet, closeSheet, refresh, filter: applyFilter, pickFilter, state: cfg.state };
   show(location.hash.slice(1));
 })();

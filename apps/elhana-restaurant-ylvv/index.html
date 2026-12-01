@@ -124,7 +124,7 @@
 
     function card(it) {
       const i = ALL.indexOf(it);
-      return `<div class="pressable flex gap-3 bg-white rounded-2xl p-2.5 border border-orange-100" data-go="item" data-set="item=${i}">
+      return `<div class="pressable flex gap-3 bg-white rounded-2xl p-2.5 border border-orange-100" data-cat="item" data-go="item" data-set="item=${i}">
         <div class="w-24 h-24 rounded-xl overflow-hidden shrink-0 relative"><img src="assets/${it.img}.jpg" class="img-cover" alt="">
           ${it.tag ? `<span class="absolute top-1 right-1 bg-primary text-white text-[9px] font-bold rounded-md px-1.5 py-0.5">${it.tag}</span>` : ''}</div>
         <div class="flex-1 min-w-0 py-1 flex flex-col">
@@ -255,12 +255,12 @@
 
       <h2 class="font-bold mt-6 mb-3">الأقسام</h2>
       <div class="flex gap-3 overflow-x-auto no-scrollbar -mx-5 px-5 text-center text-[11px] font-bold">
-        <div class="pressable shrink-0 w-20" data-go="menu"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/kebab.jpg" class="img-cover" alt=""></div><p class="mt-1.5">مشويات</p></div>
-        <div class="pressable shrink-0 w-20" data-go="menu"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/crispy.jpg" class="img-cover" alt=""></div><p class="mt-1.5">فراخ</p></div>
-        <div class="pressable shrink-0 w-20" data-go="menu"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/tagine.jpg" class="img-cover" alt=""></div><p class="mt-1.5">طواجن</p></div>
-        <div class="pressable shrink-0 w-20" data-go="menu"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/sambousek.jpg" class="img-cover" alt=""></div><p class="mt-1.5">مقبلات</p></div>
-        <div class="pressable shrink-0 w-20" data-go="menu"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/cake.jpg" class="img-cover" alt=""></div><p class="mt-1.5">حلويات</p></div>
-        <div class="pressable shrink-0 w-20" data-go="menu"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/mojito.jpg" class="img-cover" alt=""></div><p class="mt-1.5">مشروبات</p></div>
+        <div class="pressable shrink-0 w-20" data-go="menu" data-scroll="m-grill"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/kebab.jpg" class="img-cover" alt=""></div><p class="mt-1.5">مشويات</p></div>
+        <div class="pressable shrink-0 w-20" data-go="menu" data-scroll="m-chicken"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/crispy.jpg" class="img-cover" alt=""></div><p class="mt-1.5">فراخ</p></div>
+        <div class="pressable shrink-0 w-20" data-go="menu" data-scroll="m-plates"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/tagine.jpg" class="img-cover" alt=""></div><p class="mt-1.5">طواجن</p></div>
+        <div class="pressable shrink-0 w-20" data-go="menu" data-scroll="m-starters"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/sambousek.jpg" class="img-cover" alt=""></div><p class="mt-1.5">مقبلات</p></div>
+        <div class="pressable shrink-0 w-20" data-go="menu" data-scroll="m-desserts"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/cake.jpg" class="img-cover" alt=""></div><p class="mt-1.5">حلويات</p></div>
+        <div class="pressable shrink-0 w-20" data-go="menu" data-scroll="m-drinks"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/mojito.jpg" class="img-cover" alt=""></div><p class="mt-1.5">مشروبات</p></div>
       </div>
 
       <div class="flex items-center justify-between mt-6 mb-3"><h2 class="font-bold">الأكثر طلباً 🔥</h2><span class="text-xs text-primary font-bold" data-go="menu">المنيو كله</span></div>
@@ -281,7 +281,7 @@
   <section class="screen" data-screen="menu" data-tabbar>
     <header class="px-5 pt-3 pb-2">
       <h1 class="text-xl font-extrabold">المنيو</h1>
-      <div class="flex items-center gap-2 bg-white border border-orange-100 rounded-2xl px-4 py-3 mt-3"><i data-lucide="search" class="w-4 h-4 text-slate-400"></i><input class="flex-1 text-sm outline-none bg-transparent" placeholder="عايز تاكل إيه النهارده؟"></div>
+      <div class="flex items-center gap-2 bg-white border border-orange-100 rounded-2xl px-4 py-3 mt-3"><i data-lucide="search" class="w-4 h-4 text-slate-400"></i><input data-search="menu" type="search" class="flex-1 text-sm outline-none bg-transparent" placeholder="عايز تاكل إيه النهارده؟"></div>
     </header>
     <div class="flex gap-2 overflow-x-auto no-scrollbar px-5 py-2 text-xs font-bold sticky top-0 bg-[var(--bg)] z-10" data-choices>
       <a href="#m-grill" onclick="event.preventDefault();document.getElementById('m-grill').scrollIntoView({behavior:'smooth'})" class="chip selected shrink-0 border border-orange-100 bg-white rounded-full px-4 py-2">مشويات</a>
@@ -291,13 +291,18 @@
       <a onclick="document.getElementById('m-desserts').scrollIntoView({behavior:'smooth'})" class="chip shrink-0 border border-orange-100 bg-white rounded-full px-4 py-2">حلويات</a>
       <a onclick="document.getElementById('m-drinks').scrollIntoView({behavior:'smooth'})" class="chip shrink-0 border border-orange-100 bg-white rounded-full px-4 py-2">مشروبات</a>
     </div>
-    <div class="px-5 pb-4">
-      <h2 id="m-grill" class="font-extrabold mt-3 mb-3 scroll-mt-14">🔥 مشويات على الفحم</h2><div class="space-y-3" data-list="grill"></div>
-      <h2 id="m-chicken" class="font-extrabold mt-6 mb-3 scroll-mt-14">🍗 فراخ وساندوتشات</h2><div class="space-y-3" data-list="chicken"></div>
-      <h2 id="m-plates" class="font-extrabold mt-6 mb-3 scroll-mt-14">🥘 طواجن وأطباق</h2><div class="space-y-3" data-list="plates"></div>
-      <h2 id="m-starters" class="font-extrabold mt-6 mb-3 scroll-mt-14">🥗 مقبلات</h2><div class="space-y-3" data-list="starters"></div>
-      <h2 id="m-desserts" class="font-extrabold mt-6 mb-3 scroll-mt-14">🍰 حلويات</h2><div class="space-y-3" data-list="desserts"></div>
-      <h2 id="m-drinks" class="font-extrabold mt-6 mb-3 scroll-mt-14">🥤 مشروبات</h2><div class="space-y-3" data-list="drinks"></div>
+    <div class="px-5 pb-4" data-list-id="menu">
+      <div data-filter-section><h2 id="m-grill" class="font-extrabold mt-5 mb-3 scroll-mt-14">🔥 مشويات على الفحم</h2><div class="space-y-3" data-list="grill"></div></div>
+      <div data-filter-section><h2 id="m-chicken" class="font-extrabold mt-5 mb-3 scroll-mt-14">🍗 فراخ وساندوتشات</h2><div class="space-y-3" data-list="chicken"></div></div>
+      <div data-filter-section><h2 id="m-plates" class="font-extrabold mt-5 mb-3 scroll-mt-14">🥘 طواجن وأطباق</h2><div class="space-y-3" data-list="plates"></div></div>
+      <div data-filter-section><h2 id="m-starters" class="font-extrabold mt-5 mb-3 scroll-mt-14">🥗 مقبلات</h2><div class="space-y-3" data-list="starters"></div></div>
+      <div data-filter-section><h2 id="m-desserts" class="font-extrabold mt-5 mb-3 scroll-mt-14">🍰 حلويات</h2><div class="space-y-3" data-list="desserts"></div></div>
+      <div data-filter-section><h2 id="m-drinks" class="font-extrabold mt-5 mb-3 scroll-mt-14">🥤 مشروبات</h2><div class="space-y-3" data-list="drinks"></div></div>
+    </div>
+    <div data-empty="menu" class="px-8 pt-8 text-center" style="display:none">
+      <div class="text-5xl">🤔</div>
+      <p class="font-bold mt-3">مش لاقيين الصنف ده</p>
+      <p class="text-sm text-slate-500 mt-1">جرب كلمة تانية، زي «فراخ» أو «كباب»</p>
     </div>
   </section>
 
@@ -617,7 +622,20 @@
   </nav>
 </div>
 
-<script>renderLists();</script>
+<script>
+  renderLists();
+  // keep the menu's category chip in sync when jumping to a section from the home screen
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-scroll]');
+    if (!el) return;
+    setTimeout(() => {
+      const chips = [...document.querySelectorAll('[data-screen="menu"] .chip')];
+      const chip = chips.find(c => (c.getAttribute('onclick') || '').includes(`'${el.dataset.scroll}'`));
+      chips.forEach(c => c.classList.toggle('selected', c === chip));
+      if (chip) chip.scrollIntoView({ inline: 'center', block: 'nearest' });
+    });
+  });
+</script>
 <script src="proto.js"></script>
 </body>
 </html>

@@ -114,7 +114,7 @@
       </button>
     </header>
     <div class="px-5">
-      <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-3" data-go="meds">
+      <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-3" data-go="meds" data-pick="meds:all" data-focus="meds">
         <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
         <span class="text-sm text-slate-400">دور على دوا أو منتج...</span>
       </div>
@@ -129,7 +129,7 @@
       </div>
 
       <div class="grid grid-cols-4 gap-3 mt-5 text-center text-[11px] font-bold">
-        <div class="pressable" data-go="meds"><div class="h-16 rounded-2xl bg-sky-100 grid place-items-center"><i data-lucide="pill" class="w-7 h-7 text-sky-600"></i></div><p class="mt-1.5">الأدوية</p></div>
+        <div class="pressable" data-go="meds" data-pick="meds:all"><div class="h-16 rounded-2xl bg-sky-100 grid place-items-center"><i data-lucide="pill" class="w-7 h-7 text-sky-600"></i></div><p class="mt-1.5">الأدوية</p></div>
         <div class="pressable" data-go="doctors"><div class="h-16 rounded-2xl bg-violet-100 grid place-items-center"><i data-lucide="stethoscope" class="w-7 h-7 text-violet-600"></i></div><p class="mt-1.5">استشارة طبيب</p></div>
         <div class="pressable" data-go="offers"><div class="h-16 rounded-2xl bg-amber-100 grid place-items-center"><i data-lucide="badge-percent" class="w-7 h-7 text-amber-600"></i></div><p class="mt-1.5">العروض</p></div>
         <div class="pressable" data-go="beauty"><div class="h-16 rounded-2xl bg-pink-100 grid place-items-center"><i data-lucide="sparkles" class="w-7 h-7 text-pink-600"></i></div><p class="mt-1.5">كوزمتكس</p></div>
@@ -241,42 +241,74 @@
   <section class="screen" data-screen="meds">
     <header class="px-5 pt-3 pb-3 flex items-center gap-3">
       <button data-back class="w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
-      <div class="flex-1 flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5"><i data-lucide="search" class="w-4 h-4 text-slate-400"></i><input class="flex-1 text-sm outline-none bg-transparent" placeholder="اسم الدوا أو المادة الفعالة"></div>
+      <div class="flex-1 flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5"><i data-lucide="search" class="w-4 h-4 text-slate-400"></i><input data-search="meds" type="search" class="flex-1 text-sm outline-none bg-transparent" placeholder="اسم الدوا أو المادة الفعالة"></div>
     </header>
-    <div class="flex gap-2 overflow-x-auto no-scrollbar px-5 pb-3 text-xs font-bold" data-choices>
-      <span class="chip selected shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">الكل</span>
-      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">برد وكحة</span>
-      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">مسكنات</span>
-      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">فيتامينات</span>
-      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">ضغط وسكر</span>
-      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">أطفال</span>
+    <div class="flex gap-2 overflow-x-auto no-scrollbar px-5 pb-3 text-xs font-bold" data-filter-for="meds">
+      <span data-filter="all" class="chip selected shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">الكل</span>
+      <span data-filter="cold" class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">برد وكحة</span>
+      <span data-filter="pain" class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">مسكنات</span>
+      <span data-filter="vit" class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">فيتامينات</span>
+      <span data-filter="chronic" class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">ضغط وسكر</span>
+      <span data-filter="antibiotic" class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">مضادات حيوية</span>
+      <span data-filter="supplies" class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">مستلزمات</span>
     </div>
-    <div class="px-5 space-y-3 pb-6">
-      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=كونجستال;pPrice=28 ج.م;pImg=cold;pRx=no;pDesc=لأعراض البرد والزكام والرشح والصداع. قرص كل 8 ساعات.">
+    <div class="px-5 space-y-3 pb-6" data-list-id="meds">
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-cat="cold" data-keywords="برد زكام رشح كحه انفلونزا" data-go="product" data-set="pName=كونجستال;pPrice=28 ج.م;pImg=cold;pRx=no;pDesc=لأعراض البرد والزكام والرشح والصداع. قرص كل 8 ساعات.">
         <img src="assets/cold.jpg" class="w-16 h-16 rounded-xl object-cover shrink-0" alt="">
         <div class="flex-1"><p class="font-bold text-sm">كونجستال</p><p class="text-xs text-slate-500">برد وزكام · 20 قرص</p></div>
         <p class="font-extrabold text-primary text-sm">28 ج.م</p>
       </div>
-      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=بانادول إكسترا;pPrice=78 ج.م;pImg=painkiller;pRx=no;pDesc=مسكن للصداع وآلام الأسنان والعضلات وخافض للحرارة.">
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-cat="pain" data-keywords="باراسيتامول صداع حراره panadol" data-go="product" data-set="pName=بانادول إكسترا;pPrice=78 ج.م;pImg=painkiller;pRx=no;pDesc=مسكن للصداع وآلام الأسنان والعضلات وخافض للحرارة.">
         <img src="assets/painkiller.jpg" class="w-16 h-16 rounded-xl object-cover shrink-0" alt="">
         <div class="flex-1"><p class="font-bold text-sm">بانادول إكسترا</p><p class="text-xs text-slate-500">مسكن · 24 قرص</p></div>
         <p class="font-extrabold text-primary text-sm">78 ج.م</p>
       </div>
-      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=جلوكوفاج 500;pPrice=42 ج.م;pImg=glucophage;pRx=yes;pDesc=لعلاج السكر من النوع التاني. يُصرف بروشتة طبيب.">
-        <img src="assets/glucophage.jpg" class="w-16 h-16 rounded-xl object-cover shrink-0" alt="">
-        <div class="flex-1"><p class="font-bold text-sm">جلوكوفاج 500</p><p class="text-xs text-slate-500">سكر · 50 قرص</p><span class="inline-block text-[10px] font-bold text-amber-700 bg-amber-100 rounded px-1.5 mt-0.5">بروشتة</span></div>
-        <p class="font-extrabold text-primary text-sm">42 ج.م</p>
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-cat="pain" data-keywords="ايبوبروفين التهاب مفاصل brufen" data-go="product" data-set="pName=بروفين 400;pPrice=46 ج.م;pImg=generic;pRx=no;pDesc=مسكن ومضاد للالتهاب لآلام المفاصل والأسنان. بعد الأكل.">
+        <img src="assets/generic.jpg" class="w-16 h-16 rounded-xl object-cover shrink-0" alt="">
+        <div class="flex-1"><p class="font-bold text-sm">بروفين 400</p><p class="text-xs text-slate-500">مسكن ومضاد التهاب · 30 قرص</p></div>
+        <p class="font-extrabold text-primary text-sm">46 ج.م</p>
       </div>
-      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=فيتامين د 50000;pPrice=65 ج.م;pImg=vitd;pRx=no;pDesc=كبسولة أسبوعياً لعلاج نقص فيتامين د.">
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-cat="vit" data-keywords="فيتامين د عظام" data-go="product" data-set="pName=فيتامين د 50000;pPrice=65 ج.م;pImg=vitd;pRx=no;pDesc=كبسولة أسبوعياً لعلاج نقص فيتامين د.">
         <img src="assets/vitd.jpg" class="w-16 h-16 rounded-xl object-cover shrink-0" alt="">
         <div class="flex-1"><p class="font-bold text-sm">فيتامين د 50000</p><p class="text-xs text-slate-500">فيتامينات · 4 كبسولات</p></div>
         <p class="font-extrabold text-primary text-sm">65 ج.م</p>
       </div>
-      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=منظم أدوية أسبوعي;pPrice=85 ج.م;pImg=organizer;pRx=no;pDesc=علبة 7 أيام × 4 مواعيد عشان متنساش أي جرعة.">
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-cat="vit" data-keywords="مناعه فوار" data-go="product" data-set="pName=فيتامين سي 1000;pPrice=95 ج.م;pImg=vitc;pRx=no;pDesc=فوار لتقوية المناعة، قرص واحد يومياً بعد الأكل.">
+        <img src="assets/vitc.jpg" class="w-16 h-16 rounded-xl object-cover shrink-0" alt="">
+        <div class="flex-1"><p class="font-bold text-sm">فيتامين سي 1000</p><p class="text-xs text-slate-500">فيتامينات · 20 قرص فوار</p></div>
+        <p class="font-extrabold text-primary text-sm">95 ج.م</p>
+      </div>
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-cat="vit" data-keywords="زيت سمك قلب omega" data-go="product" data-set="pName=أوميجا 3;pPrice=210 ج.م;pImg=omega;pRx=no;pDesc=زيت سمك لصحة القلب والمخ. كبسولة يومياً.">
+        <img src="assets/omega.jpg" class="w-16 h-16 rounded-xl object-cover shrink-0" alt="">
+        <div class="flex-1"><p class="font-bold text-sm">أوميجا 3</p><p class="text-xs text-slate-500">مكملات · 30 كبسولة</p></div>
+        <p class="font-extrabold text-primary text-sm">210 ج.م</p>
+      </div>
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-cat="chronic" data-keywords="ميتفورمين سكر metformin" data-go="product" data-set="pName=جلوكوفاج 500;pPrice=42 ج.م;pImg=glucophage;pRx=yes;pDesc=لعلاج السكر من النوع التاني. يُصرف بروشتة طبيب.">
+        <img src="assets/glucophage.jpg" class="w-16 h-16 rounded-xl object-cover shrink-0" alt="">
+        <div class="flex-1"><p class="font-bold text-sm">جلوكوفاج 500</p><p class="text-xs text-slate-500">سكر · 50 قرص</p><span class="inline-block text-[10px] font-bold text-amber-700 bg-amber-100 rounded px-1.5 mt-0.5">بروشتة</span></div>
+        <p class="font-extrabold text-primary text-sm">42 ج.م</p>
+      </div>
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-cat="chronic" data-keywords="بيسوبرولول ضغط قلب concor" data-go="product" data-set="pName=كونكور 5;pPrice=58 ج.م;pImg=multivit;pRx=yes;pDesc=لعلاج الضغط العالي وتنظيم ضربات القلب. يُصرف بروشتة.">
+        <img src="assets/multivit.jpg" class="w-16 h-16 rounded-xl object-cover shrink-0" alt="">
+        <div class="flex-1"><p class="font-bold text-sm">كونكور 5</p><p class="text-xs text-slate-500">ضغط · 30 قرص</p><span class="inline-block text-[10px] font-bold text-amber-700 bg-amber-100 rounded px-1.5 mt-0.5">بروشتة</span></div>
+        <p class="font-extrabold text-primary text-sm">58 ج.م</p>
+      </div>
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-cat="antibiotic" data-keywords="اموكسيسيلين مضاد حيوي augmentin" data-go="product" data-set="pName=أوجمنتين 1 جم;pPrice=164 ج.م;pImg=antibiotic;pRx=yes;pDesc=مضاد حيوي واسع المجال. يُصرف بروشتة طبيب فقط.">
+        <img src="assets/antibiotic.jpg" class="w-16 h-16 rounded-xl object-cover shrink-0" alt="">
+        <div class="flex-1"><p class="font-bold text-sm">أوجمنتين 1 جم</p><p class="text-xs text-slate-500">مضاد حيوي · 14 قرص</p><span class="inline-block text-[10px] font-bold text-amber-700 bg-amber-100 rounded px-1.5 mt-0.5">بروشتة</span></div>
+        <p class="font-extrabold text-primary text-sm">164 ج.م</p>
+      </div>
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-cat="supplies" data-keywords="علبه ادويه منظم" data-go="product" data-set="pName=منظم أدوية أسبوعي;pPrice=85 ج.م;pImg=organizer;pRx=no;pDesc=علبة 7 أيام × 4 مواعيد عشان متنساش أي جرعة.">
         <img src="assets/organizer.jpg" class="w-16 h-16 rounded-xl object-cover shrink-0" alt="">
         <div class="flex-1"><p class="font-bold text-sm">منظم أدوية أسبوعي</p><p class="text-xs text-slate-500">مستلزمات · 28 خانة</p></div>
         <p class="font-extrabold text-primary text-sm">85 ج.م</p>
       </div>
+    </div>
+    <div data-empty="meds" class="px-8 pt-10 text-center" style="display:none">
+      <div class="w-20 h-20 mx-auto rounded-full bg-slate-100 grid place-items-center"><i data-lucide="search-x" class="w-9 h-9 text-slate-400"></i></div>
+      <p class="font-bold mt-4">مش لاقيين الدوا ده</p>
+      <p class="text-sm text-slate-500 mt-1">صوّر الروشتة أو اسم الدوا وإحنا ندورلك عليه</p>
+      <button class="mt-5 bg-primary text-white font-bold py-3 px-8 rounded-2xl" data-go="rx">ارفع صورة</button>
     </div>
   </section>
 
@@ -325,15 +357,15 @@
         <p class="text-xs text-violet-900 font-semibold leading-6">اتكلم مع دكتور شات أو مكالمة فيديو، والروشتة توصلك على التطبيق وتطلبها على طول</p>
       </div>
     </div>
-    <div class="flex gap-2 overflow-x-auto no-scrollbar px-5 py-3 text-xs font-bold" data-choices>
-      <span class="chip selected shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">كل التخصصات</span>
-      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">باطنة</span>
-      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">أطفال</span>
-      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">جلدية</span>
-      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">نسا وتوليد</span>
+    <div class="flex gap-2 overflow-x-auto no-scrollbar px-5 py-3 text-xs font-bold" data-filter-for="doctors">
+      <span data-filter="all" class="chip selected shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">كل التخصصات</span>
+      <span data-filter="internal" class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">باطنة</span>
+      <span data-filter="kids" class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">أطفال</span>
+      <span data-filter="derma" class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">جلدية</span>
+      <span data-filter="obgyn" class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">نسا وتوليد</span>
     </div>
-    <div class="px-5 space-y-3 pb-6">
-      <div class="bg-white rounded-2xl p-4 border border-slate-100">
+    <div class="px-5 space-y-3 pb-6" data-list-id="doctors">
+      <div class="bg-white rounded-2xl p-4 border border-slate-100" data-cat="internal">
         <div class="flex items-center gap-3">
           <img src="assets/dr-mona.jpg" class="w-14 h-14 rounded-2xl object-cover" alt="">
           <div class="flex-1"><p class="font-bold text-sm">د. منى عبد الرحمن</p><p class="text-xs text-slate-500">استشاري باطنة · 15 سنة خبرة</p><p class="text-xs mt-0.5"><span class="text-amber-500">★</span> 4.9 <span class="text-slate-400">(320 تقييم)</span></p></div>
@@ -341,7 +373,7 @@
         </div>
         <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100"><p class="text-sm"><b class="text-primary">150 ج.م</b> <span class="text-xs text-slate-500">/ استشارة</span></p><button class="bg-primary text-white text-xs font-bold px-4 py-2 rounded-xl" data-set="doctor=د. منى عبد الرحمن;docImg=dr-mona" data-sheet="consult">احجز دلوقتي</button></div>
       </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-100">
+      <div class="bg-white rounded-2xl p-4 border border-slate-100" data-cat="kids">
         <div class="flex items-center gap-3">
           <img src="assets/dr-karim.jpg" class="w-14 h-14 rounded-2xl object-cover" alt="">
           <div class="flex-1"><p class="font-bold text-sm">د. كريم حسن</p><p class="text-xs text-slate-500">أخصائي أطفال · 9 سنين خبرة</p><p class="text-xs mt-0.5"><span class="text-amber-500">★</span> 4.8 <span class="text-slate-400">(210 تقييم)</span></p></div>
@@ -349,7 +381,7 @@
         </div>
         <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100"><p class="text-sm"><b class="text-primary">120 ج.م</b> <span class="text-xs text-slate-500">/ استشارة</span></p><button class="bg-primary text-white text-xs font-bold px-4 py-2 rounded-xl" data-set="doctor=د. كريم حسن;docImg=dr-karim" data-sheet="consult">احجز دلوقتي</button></div>
       </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-100 opacity-80">
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 opacity-80" data-cat="derma">
         <div class="flex items-center gap-3">
           <img src="assets/dr-yasser.jpg" class="w-14 h-14 rounded-2xl object-cover" alt="">
           <div class="flex-1"><p class="font-bold text-sm">د. ياسر فؤاد</p><p class="text-xs text-slate-500">أخصائي جلدية · 11 سنة خبرة</p><p class="text-xs mt-0.5"><span class="text-amber-500">★</span> 4.9 <span class="text-slate-400">(180 تقييم)</span></p></div>
@@ -357,6 +389,12 @@
         </div>
         <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100"><p class="text-sm"><b class="text-primary">180 ج.م</b> <span class="text-xs text-slate-500">/ استشارة</span></p><button class="bg-white border border-primary text-primary text-xs font-bold px-4 py-2 rounded-xl" data-toast="هنبعتلك إشعار أول ما الدكتور يبقى متاح">ذكرني</button></div>
       </div>
+    </div>
+    <div data-empty="doctors" class="px-8 pt-6 text-center" style="display:none">
+      <div class="w-20 h-20 mx-auto rounded-full bg-violet-50 grid place-items-center"><i data-lucide="calendar-clock" class="w-9 h-9 text-violet-500"></i></div>
+      <p class="font-bold mt-4">مفيش دكاترة متاحين في التخصص ده دلوقتي</p>
+      <p class="text-sm text-slate-500 mt-1">سيب رقمك وهنكلمك أول ما دكتور يبقى متاح</p>
+      <button class="mt-5 bg-primary text-white font-bold py-3 px-8 rounded-2xl" data-toast="تمام، هنكلمك قريب ✓">بلغني</button>
     </div>
   </section>
 
@@ -432,26 +470,26 @@
         <div><p class="text-xs font-bold text-pink-600">روتين الشتا</p><p class="text-lg font-extrabold mt-1">ترطيب كامل لبشرتك</p><p class="text-xs text-slate-600 mt-1">خصم 20% على المرطبات</p></div>
         <img src="assets/beauty.jpg" class="w-24 h-24 rounded-2xl object-cover shrink-0" alt="">
       </div>
-      <div class="grid grid-cols-4 gap-2 mt-4 text-center text-[11px] font-bold" data-choices>
-        <div class="chip selected rounded-2xl border border-slate-200 bg-white py-3">البشرة</div>
-        <div class="chip rounded-2xl border border-slate-200 bg-white py-3">الشعر</div>
-        <div class="chip rounded-2xl border border-slate-200 bg-white py-3">واقي شمس</div>
-        <div class="chip rounded-2xl border border-slate-200 bg-white py-3">الأطفال</div>
+      <div class="grid grid-cols-4 gap-2 mt-4 text-center text-[11px] font-bold" data-filter-for="beauty">
+        <div data-filter="all" class="chip selected rounded-2xl border border-slate-200 bg-white py-3">الكل</div>
+        <div data-filter="skin" class="chip rounded-2xl border border-slate-200 bg-white py-3">البشرة</div>
+        <div data-filter="hair" class="chip rounded-2xl border border-slate-200 bg-white py-3">الشعر</div>
+        <div data-filter="body" class="chip rounded-2xl border border-slate-200 bg-white py-3">الجسم</div>
       </div>
-      <div class="grid grid-cols-2 gap-3 mt-4 pb-6">
-        <div class="pressable bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=لوشن مرطب للجسم;pPrice=545 ج.م;pImg=moisturizer;pRx=no;pDesc=لوشن مرطب للبشرة الجافة بالسيراميد وحمض الهيالورونيك. 250 مل.">
+      <div class="grid grid-cols-2 gap-3 mt-4 pb-6" data-list-id="beauty">
+        <div class="pressable bg-white rounded-2xl p-3 border border-slate-100" data-cat="body skin" data-go="product" data-set="pName=لوشن مرطب للجسم;pPrice=545 ج.م;pImg=moisturizer;pRx=no;pDesc=لوشن مرطب للبشرة الجافة بالسيراميد وحمض الهيالورونيك. 250 مل.">
           <img src="assets/moisturizer.jpg" class="h-28 rounded-xl object-cover w-full" alt="">
           <p class="text-[10px] text-slate-400 font-bold mt-2">Nécessaire</p><p class="font-bold text-xs">لوشن مرطب للجسم</p><p class="text-primary font-extrabold text-sm mt-1">545 ج.م</p>
         </div>
-        <div class="pressable bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=ماسك ترميم الشعر;pPrice=520 ج.م;pImg=hairmask;pRx=no;pDesc=ماسك للشعر الجاف والتالف بالكيراتين وزيت الأرجان. مرة في الأسبوع.">
+        <div class="pressable bg-white rounded-2xl p-3 border border-slate-100" data-cat="hair" data-go="product" data-set="pName=ماسك ترميم الشعر;pPrice=520 ج.م;pImg=hairmask;pRx=no;pDesc=ماسك للشعر الجاف والتالف بالكيراتين وزيت الأرجان. مرة في الأسبوع.">
           <img src="assets/hairmask.jpg" class="h-28 rounded-xl object-cover w-full" alt="">
           <p class="text-[10px] text-slate-400 font-bold mt-2">Act+Acre</p><p class="font-bold text-xs">ماسك ترميم الشعر</p><p class="text-primary font-extrabold text-sm mt-1">520 ج.م</p>
         </div>
-        <div class="pressable bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=بيوديرما غسول;pPrice=480 ج.م;pImg=micellar;pRx=no;pDesc=غسول ميسيلار لتنظيف البشرة وإزالة المكياج. 500 مل.">
+        <div class="pressable bg-white rounded-2xl p-3 border border-slate-100" data-cat="skin" data-go="product" data-set="pName=بيوديرما غسول;pPrice=480 ج.م;pImg=micellar;pRx=no;pDesc=غسول ميسيلار لتنظيف البشرة وإزالة المكياج. 500 مل.">
           <img src="assets/micellar.jpg" class="h-28 rounded-xl object-cover w-full" alt="">
           <p class="text-[10px] text-slate-400 font-bold mt-2">Bioderma</p><p class="font-bold text-xs">ميسيلار 500 مل</p><p class="text-primary font-extrabold text-sm mt-1">480 ج.م</p>
         </div>
-        <div class="pressable bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=فيشي سيروم شعر;pPrice=890 ج.م;pImg=serum;pRx=no;pDesc=سيروم ضد تساقط الشعر بالأمينكسيل. استخدام يومي.">
+        <div class="pressable bg-white rounded-2xl p-3 border border-slate-100" data-cat="hair" data-go="product" data-set="pName=فيشي سيروم شعر;pPrice=890 ج.م;pImg=serum;pRx=no;pDesc=سيروم ضد تساقط الشعر بالأمينكسيل. استخدام يومي.">
           <img src="assets/serum.jpg" class="h-28 rounded-xl object-cover w-full" alt="">
           <p class="text-[10px] text-slate-400 font-bold mt-2">The Ordinary</p><p class="font-bold text-xs">سيروم ضد التساقط</p><p class="text-primary font-extrabold text-sm mt-1">890 ج.م</p>
         </div>

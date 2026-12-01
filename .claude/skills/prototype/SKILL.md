@@ -26,6 +26,8 @@ Runtime conventions (from `proto.js`, no custom JS needed):
 - `data-go="name"` navigate · `data-back` back · `<nav class="tabbar"><button data-tab="name">`
 - `data-sheet="id"` opens `<div class="sheet" id="id">` · `data-close` closes it
 - `data-toast="text"` · `data-set="key=value;k2=v2"` + `data-fill="key"` for simple state (selected item, cart count…)
+- Search & filters MUST work — never ship a decorative search box or category chip. Use `data-list-id` / `data-cat` / `data-keywords` on items, `<input data-search="id">`, `data-filter-for="id"` + `data-filter="cat"` chips, `data-filter-section`, and a friendly `data-empty="id"` state. From other screens: `data-pick="id:cat"`, `data-focus="id"`, `data-scroll="elementId"`. Add `data-keywords` (active ingredient, synonyms, English name) so realistic searches hit.
+- Item options must fit the item (weight / pieces / size / doneness / none) — don't put one generic size picker on everything.
 - Custom logic if really needed: `window.PROTO.onScreen = (name, state) => {}` and `window.proto.go/toast/refresh`.
 
 Design rules:
