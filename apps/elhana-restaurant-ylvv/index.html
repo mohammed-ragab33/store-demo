@@ -18,7 +18,7 @@
     :root { --bg: #fffaf5; }
     .choice.selected { border-color: var(--primary); background: var(--primary-soft); }
     .choice.selected .dot { border-color: var(--primary); background: var(--primary); box-shadow: inset 0 0 0 3px #fff; }
-    .choice.selected .box { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .choice.selected .box { background: var(--primary); border-color: var(--primary); color: #fff !important; }
     .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
     .star.on { color: #f59e0b; fill: #f59e0b; }
     .img-cover { object-fit: cover; width: 100%; height: 100%; }
@@ -29,44 +29,60 @@
   </style>
   <script>
     // ===== Menu data (rendered into [data-list] containers) =====
+    // o = options group {t: title, c: [[label, sub, price], ...]} (first = default price), x = extras key
+    const W = (a, b, c) => ({ t: 'الوزن', c: [['ربع كيلو', '', a], ['نص كيلو', '', b], ['كيلو', '', c]] });
+    const SIZE = (a, b) => ({ t: 'الحجم', c: [['صغير', '', a], ['كبير', '', b]] });
+    const DONE = p => ({ t: 'درجة الاستواء', c: [['ميديم', 'وردي من جوه', p], ['ويل دن', 'مستوي كويس', p]] });
+    const EXTRAS = {
+      grill:   [['رز بالخلطة', 25], ['بطاطس محمرة', 20], ['طحينة وبابا غنوج', 15]],
+      skewer:  [['رز بالخلطة', 25], ['بطاطس محمرة', 20], ['ثومية', 10]],
+      crispy:  [['بطاطس محمرة', 20], ['كول سلو', 15], ['صوص زيادة', 10]],
+      burger:  [['شريحة جبنة', 15], ['بطاطس محمرة', 20], ['كومبو: بطاطس + مشروب', 40]],
+      steak:   [['بطاطس محمرة', 20], ['صوص مشروم', 30]],
+      plate:   [['رز أبيض', 25], ['سلطة خضرا', 20]],
+      sauce:   [['صوص زيادة', 10]],
+      dessert: [['بولة آيس كريم', 20]],
+      drink:   [['من غير سكر', 0], ['تلج زيادة', 0]]
+    };
     const MENU = {
       grill: [
-        { n: 'مشويات مشكلة', d: 'كباب وكفتة وشيش طاووق وريش، مع عيش وسلطات وطحينة', p: 420, img: 'mixed-grill', tag: 'الأكثر طلباً', r: 4.9 },
-        { n: 'كباب حلة', d: 'كباب ضاني على الفحم مع بطاطس وطماطم مشوية', p: 310, img: 'kebab', r: 4.8 },
-        { n: 'شيش طاووق', d: 'صدور فراخ متبلة بالزبادي والليمون على الفحم', p: 185, img: 'tawook', r: 4.7 },
-        { n: 'كفتة داوود باشا', d: 'كرات كفتة في صوص طماطم مع جرجير', p: 160, img: 'kofta', r: 4.6 },
-        { n: 'ستيك بالبطاطس', d: 'ستيك بقري مشوي مع بطاطس محمرة وصوص مشروم', p: 380, img: 'steak', tag: 'جديد', r: 4.8 },
-        { n: 'ريش باربكيو', d: 'ريش مدخنة بصوص الباربكيو الخاص بالهنا', p: 345, img: 'ribs', r: 4.7 }
+        { n: 'مشويات مشكلة', d: 'كباب وكفتة وشيش طاووق وريش، مع عيش وسلطات وطحينة', o: W(240, 460, 880), x: 'grill', img: 'mixed-grill', tag: 'الأكثر طلباً', r: 4.9 },
+        { n: 'كباب حلة', d: 'كباب ضاني على الفحم مع بطاطس وطماطم مشوية', o: W(190, 370, 720), x: 'grill', img: 'kebab', r: 4.8 },
+        { n: 'شيش طاووق', d: 'صدور فراخ متبلة بالزبادي والليمون على الفحم', o: { t: 'الكمية', c: [['سيخ', '', 95], ['2 سيخ', '', 180], ['3 أسياخ', '', 260]] }, x: 'skewer', img: 'tawook', r: 4.7 },
+        { n: 'كفتة داوود باشا', d: 'كرات كفتة في صوص طماطم مع جرجير', o: W(120, 230, 440), x: 'grill', img: 'kofta', r: 4.6 },
+        { n: 'ستيك بالبطاطس', d: 'ستيك بقري 300 جم مشوي مع بطاطس محمرة', o: DONE(380), x: 'steak', img: 'steak', tag: 'جديد', r: 4.8 },
+        { n: 'ريش باربكيو', d: 'ريش ضاني مدخنة بصوص الباربكيو الخاص بالهنا', o: DONE(345), x: 'steak', img: 'ribs', r: 4.7 }
       ],
       chicken: [
-        { n: 'فراخ كرسبي', d: '6 قطع مقرمشة مع بطاطس وكول سلو وصوص', p: 175, img: 'crispy', tag: 'الأكثر طلباً', r: 4.8 },
-        { n: 'اسكالوب بانيه', d: 'صدور فراخ بانيه بالجبنة مع خضار سوتيه', p: 165, img: 'escalope', r: 4.6 },
-        { n: 'برجر فراخ الهنا', d: 'فراخ مقرمشة وكول سلو وصوص سبايسي', p: 120, img: 'burger', r: 4.7 },
-        { n: 'طبق عربي', d: 'شاورما فراخ بالعيش السوري مع ثومية وفلافل', p: 140, img: 'arabi', r: 4.7 }
+        { n: 'فراخ كرسبي', d: 'قطع فراخ مقرمشة بخلطة الهنا السرية', o: { t: 'عدد القطع', c: [['3 قطع', '', 90], ['6 قطع', '', 170], ['9 قطع', '', 245]] }, x: 'crispy', img: 'crispy', tag: 'الأكثر طلباً', r: 4.8 },
+        { n: 'اسكالوب بانيه', d: 'صدور فراخ بانيه بالجبنة مع خضار سوتيه', p: 165, x: 'plate', img: 'escalope', r: 4.6 },
+        { n: 'برجر فراخ الهنا', d: 'فراخ مقرمشة وكول سلو وصوص سبايسي', o: { t: 'النوع', c: [['سينجل', 'قطعة واحدة', 120], ['دبل', 'قطعتين', 175]] }, x: 'burger', img: 'burger', r: 4.7 },
+        { n: 'طبق عربي', d: 'شاورما فراخ بالعيش السوري مع ثومية وفلافل', p: 140, x: 'plate', img: 'arabi', r: 4.7 }
       ],
       plates: [
-        { n: 'رز بالخلطة', d: 'رز بسمتي بالمكسرات والزبيب والبهارات', p: 70, img: 'rice', r: 4.6 },
-        { n: 'طاجن فراخ بالخضار', d: 'فراخ بالبصل والطماطم والبطاطس في الفرن', p: 150, img: 'tagine', r: 4.7 },
-        { n: 'طاجن جمبري', d: 'جمبري بالصلصة الحارة مع رز أبيض', p: 260, img: 'shrimp', tag: 'جديد', r: 4.8 },
-        { n: 'مكرونة أرابياتا', d: 'مكرونة بيني بصوص الطماطم الحار والريحان', p: 95, img: 'pasta', r: 4.5 }
+        { n: 'رز بالخلطة', d: 'رز بسمتي بالمكسرات والزبيب والبهارات', o: SIZE(70, 120), img: 'rice', r: 4.6 },
+        { n: 'طاجن فراخ بالخضار', d: 'فراخ بالبصل والطماطم والبطاطس في الفرن', p: 150, x: 'plate', img: 'tagine', r: 4.7 },
+        { n: 'طاجن جمبري', d: 'جمبري بالصلصة الحارة', p: 260, x: 'plate', img: 'shrimp', tag: 'جديد', r: 4.8 },
+        { n: 'مكرونة أرابياتا', d: 'مكرونة بيني بصوص الطماطم الحار والريحان', p: 95, x: 'plate', img: 'pasta', r: 4.5 }
       ],
       starters: [
-        { n: 'سمبوسك', d: '6 قطع لحمة وجبنة مع صوص', p: 65, img: 'sambousek', r: 4.6 },
-        { n: 'سلطة الهنا', d: 'خضار طازة وحمص وزيتون وصوص الليمون', p: 60, img: 'salad', r: 4.5 }
+        { n: 'سمبوسك', d: 'لحمة وجبنة مع صوص', o: { t: 'عدد القطع', c: [['6 قطع', '', 65], ['12 قطعة', '', 120]] }, x: 'sauce', img: 'sambousek', r: 4.6 },
+        { n: 'سلطة الهنا', d: 'خضار طازة وحمص وزيتون وصوص الليمون', o: SIZE(60, 95), img: 'salad', r: 4.5 }
       ],
       desserts: [
-        { n: 'تورتة شوكولاتة', d: 'قطعة شوكولاتة غنية بالكريمة', p: 75, img: 'cake', r: 4.8 },
-        { n: 'كوباية أوريو', d: 'كريمة وبسكويت أوريو وصوص شوكولاتة', p: 65, img: 'oreo', r: 4.7 },
-        { n: 'مهلبية بالفراولة', d: 'مهلبية باردة بالفراولة الطازة', p: 45, img: 'pudding', r: 4.6 },
-        { n: 'تيراميسو', d: 'بالقهوة والماسكربوني', p: 80, img: 'tiramisu', r: 4.7 }
+        { n: 'تورتة شوكولاتة', d: 'قطعة شوكولاتة غنية بالكريمة', p: 75, x: 'dessert', img: 'cake', r: 4.8 },
+        { n: 'كوباية أوريو', d: 'كريمة وبسكويت أوريو وصوص شوكولاتة', p: 65, x: 'dessert', img: 'oreo', r: 4.7 },
+        { n: 'مهلبية بالفراولة', d: 'مهلبية باردة بالفراولة الطازة', p: 45, x: 'dessert', img: 'pudding', r: 4.6 },
+        { n: 'تيراميسو', d: 'بالقهوة والماسكربوني', p: 80, x: 'dessert', img: 'tiramisu', r: 4.7 }
       ],
       drinks: [
-        { n: 'موهيتو فراولة', d: 'فراولة ونعناع وليمون وصودا', p: 55, img: 'mojito', r: 4.8 },
-        { n: 'عصير برتقال فريش', d: 'برتقال معصور طازة', p: 40, img: 'orange', r: 4.6 },
-        { n: 'قهوة لاتيه', d: 'إسبريسو مع لبن مبخر', p: 45, img: 'coffee', r: 4.5 }
+        { n: 'موهيتو فراولة', d: 'فراولة ونعناع وليمون وصودا', o: SIZE(55, 75), x: 'drink', img: 'mojito', r: 4.8 },
+        { n: 'عصير برتقال فريش', d: 'برتقال معصور طازة', o: SIZE(40, 60), x: 'drink', img: 'orange', r: 4.6 },
+        { n: 'قهوة لاتيه', d: 'إسبريسو مع لبن مبخر', o: SIZE(45, 60), x: 'drink', img: 'coffee', r: 4.5 }
       ]
     };
     const ALL = Object.values(MENU).flat();
+    ALL.forEach(it => { if (it.o) it.p = it.o.c[0][2]; });
 
     window.PROTO = {
       name: 'مطعم الهنا',
@@ -80,6 +96,17 @@
           document.getElementById('item-name').textContent = it.n;
           document.getElementById('item-desc').textContent = it.d;
           document.getElementById('item-rate').textContent = it.r;
+          const sizeBox = document.getElementById('item-size'), exBox = document.getElementById('item-extras');
+          document.getElementById('size-wrap').style.display = it.o ? '' : 'none';
+          if (!it.o) sizeBox.innerHTML = '';
+          if (it.o) {
+            document.getElementById('size-title').textContent = it.o.t;
+            sizeBox.className = 'grid gap-2 text-center grid-cols-' + it.o.c.length;
+            sizeBox.innerHTML = it.o.c.map((c, i) => `<div class="choice ${i ? '' : 'selected'} border-2 border-orange-100 bg-white rounded-2xl py-3" data-price="${c[2]}"><p class="text-sm font-bold">${c[0]}</p><p class="text-[10px] text-slate-500">${c[1] || price(c[2])}</p></div>`).join('');
+          }
+          const ex = EXTRAS[it.x] || [];
+          document.getElementById('extras-wrap').style.display = ex.length ? '' : 'none';
+          exBox.innerHTML = ex.map(e => `<div class="choice border-2 border-orange-100 bg-white rounded-2xl p-3 flex items-center gap-3" data-extra="${e[1]}"><span class="box w-5 h-5 rounded-md border-2 border-slate-300 grid place-items-center text-[11px] text-transparent">✓</span><span class="flex-1 text-sm font-semibold">${e[0]}</span><span class="text-xs text-slate-500">${e[1] ? '+' + price(e[1]) : 'مجاناً'}</span></div>`).join('');
           s.qty = 1; updatePrice();
         }
       }
@@ -89,10 +116,10 @@
     function updatePrice() {
       const s = PROTO.state, it = ALL[s.item] || ALL[0];
       const extra = [...document.querySelectorAll('#item-extras .choice.selected')].reduce((a, e) => a + (+e.dataset.extra || 0), 0);
-      const size = +(document.querySelector('#item-size .choice.selected')?.dataset.mult || 1);
+      const base = it.o ? +(document.querySelector('#item-size .choice.selected')?.dataset.price || it.p) : it.p;
       document.getElementById('item-qty').textContent = s.qty;
-      document.getElementById('item-total').textContent = price(Math.round(it.p * size + extra) * s.qty);
-      document.getElementById('item-price').textContent = price(it.p);
+      document.getElementById('item-total').textContent = price((base + extra) * s.qty);
+      document.getElementById('item-price').textContent = price(base);
     }
 
     function card(it) {
@@ -104,7 +131,7 @@
           <p class="font-bold text-sm">${it.n}</p>
           <p class="text-[11px] text-slate-500 leading-5 line-clamp-2">${it.d}</p>
           <div class="mt-auto flex items-center justify-between">
-            <p class="font-extrabold text-primary">${price(it.p)}</p>
+            <p class="font-extrabold text-primary">${it.o && it.o.c[1][2] !== it.p ? '<span class="text-[10px] text-slate-500 font-semibold">من </span>' : ''}${price(it.p)}</p>
             <span class="w-8 h-8 rounded-xl bg-primary text-white grid place-items-center" data-add><i data-lucide="plus" class="w-4 h-4"></i></span>
           </div>
         </div>
@@ -115,7 +142,7 @@
       return `<div class="pressable shrink-0 w-40 bg-white rounded-2xl overflow-hidden border border-orange-100" data-go="item" data-set="item=${i}">
         <div class="h-28"><img src="assets/${it.img}.jpg" class="img-cover" alt=""></div>
         <div class="p-2.5"><p class="font-bold text-xs">${it.n}</p>
-          <div class="flex items-center justify-between mt-1"><p class="text-primary font-extrabold text-sm">${price(it.p)}</p><span class="text-[10px] text-slate-500">★ ${it.r}</span></div></div>
+          <div class="flex items-center justify-between mt-1"><p class="text-primary font-extrabold text-sm">${it.o && it.o.c[1][2] !== it.p ? '<span class="text-[10px] text-slate-500 font-semibold">من </span>' : ''}${price(it.p)}</p><span class="text-[10px] text-slate-500">★ ${it.r}</span></div></div>
       </div>`;
     }
 
@@ -282,7 +309,7 @@
       <button data-back class="absolute top-12 right-5 w-10 h-10 rounded-full bg-white grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
       <button class="absolute top-12 left-5 w-10 h-10 rounded-full bg-white grid place-items-center" data-toast="اتضاف للمفضلة 🧡"><i data-lucide="heart" class="w-5 h-5"></i></button>
     </div>
-    <div class="p-5 -mt-6 bg-[var(--bg)] rounded-t-3xl relative pb-6">
+    <div class="p-5 -mt-6 bg-[var(--bg)] rounded-t-3xl relative pb-6 min-h-[calc(100%-340px)]">
       <div class="flex items-start justify-between gap-3">
         <h1 id="item-name" class="text-2xl font-extrabold">مشويات مشكلة</h1>
         <p id="item-price" class="text-lg font-extrabold text-primary whitespace-nowrap"></p>
@@ -290,19 +317,11 @@
       <p class="text-xs text-slate-500 mt-1 flex items-center gap-3"><span>★ <b id="item-rate" class="text-slate-700">4.9</b> (820 تقييم)</span><span>⏱ 25-35 دقيقة</span></p>
       <p id="item-desc" class="text-sm text-slate-600 mt-3 leading-7"></p>
 
-      <h3 class="font-bold text-sm mt-5 mb-2">الحجم</h3>
-      <div id="item-size" class="grid grid-cols-3 gap-2 text-center" data-choices>
-        <div class="choice selected border-2 border-orange-100 bg-white rounded-2xl py-3" data-mult="1"><p class="text-sm font-bold">عادي</p><p class="text-[10px] text-slate-500">فرد</p></div>
-        <div class="choice border-2 border-orange-100 bg-white rounded-2xl py-3" data-mult="1.8"><p class="text-sm font-bold">وسط</p><p class="text-[10px] text-slate-500">2 أفراد</p></div>
-        <div class="choice border-2 border-orange-100 bg-white rounded-2xl py-3" data-mult="3.2"><p class="text-sm font-bold">عيلة</p><p class="text-[10px] text-slate-500">4 أفراد</p></div>
-      </div>
+      <div id="size-wrap"><h3 id="size-title" class="font-bold text-sm mt-5 mb-2">الحجم</h3>
+      <div id="item-size" class="grid grid-cols-3 gap-2 text-center" data-choices></div></div>
 
-      <h3 class="font-bold text-sm mt-5 mb-2">إضافات</h3>
-      <div id="item-extras" class="space-y-2" data-multi>
-        <div class="choice border-2 border-orange-100 bg-white rounded-2xl p-3 flex items-center gap-3" data-extra="25"><span class="box w-5 h-5 rounded-md border-2 border-slate-300 grid place-items-center text-[11px]">✓</span><span class="flex-1 text-sm font-semibold">رز بالخلطة</span><span class="text-xs text-slate-500">+25 ج.م</span></div>
-        <div class="choice border-2 border-orange-100 bg-white rounded-2xl p-3 flex items-center gap-3" data-extra="20"><span class="box w-5 h-5 rounded-md border-2 border-slate-300 grid place-items-center text-[11px]">✓</span><span class="flex-1 text-sm font-semibold">بطاطس محمرة</span><span class="text-xs text-slate-500">+20 ج.م</span></div>
-        <div class="choice border-2 border-orange-100 bg-white rounded-2xl p-3 flex items-center gap-3" data-extra="15"><span class="box w-5 h-5 rounded-md border-2 border-slate-300 grid place-items-center text-[11px]">✓</span><span class="flex-1 text-sm font-semibold">طحينة وبابا غنوج</span><span class="text-xs text-slate-500">+15 ج.م</span></div>
-      </div>
+      <div id="extras-wrap"><h3 class="font-bold text-sm mt-5 mb-2">إضافات</h3>
+      <div id="item-extras" class="space-y-2" data-multi></div></div>
 
       <h3 class="font-bold text-sm mt-5 mb-2">ملاحظات للمطبخ</h3>
       <textarea class="w-full bg-white border border-orange-100 rounded-2xl p-3 text-sm h-16 outline-none" placeholder="مثلاً: من غير بصل، الكباب استوا زيادة"></textarea>
@@ -320,15 +339,15 @@
       <div class="space-y-3">
         <div class="flex gap-3 bg-white rounded-2xl p-2.5 border border-orange-100">
           <img src="assets/mixed-grill.jpg" class="w-20 h-20 rounded-xl object-cover" alt="">
-          <div class="flex-1 py-1"><p class="font-bold text-sm">مشويات مشكلة</p><p class="text-[11px] text-slate-500">عيلة · + رز بالخلطة</p><div class="flex items-center justify-between mt-2"><p class="font-extrabold text-primary text-sm">1,369 ج.م</p><div class="flex items-center gap-3 text-sm font-bold bg-orange-50 rounded-lg px-2"><span>−</span>1<span>+</span></div></div></div>
+          <div class="flex-1 py-1"><p class="font-bold text-sm">مشويات مشكلة</p><p class="text-[11px] text-slate-500">كيلو · + رز بالخلطة</p><div class="flex items-center justify-between mt-2"><p class="font-extrabold text-primary text-sm">905 ج.م</p><div class="flex items-center gap-3 text-sm font-bold bg-orange-50 rounded-lg px-2"><span>−</span>1<span>+</span></div></div></div>
         </div>
         <div class="flex gap-3 bg-white rounded-2xl p-2.5 border border-orange-100">
           <img src="assets/crispy.jpg" class="w-20 h-20 rounded-xl object-cover" alt="">
-          <div class="flex-1 py-1"><p class="font-bold text-sm">فراخ كرسبي</p><p class="text-[11px] text-slate-500">عادي</p><div class="flex items-center justify-between mt-2"><p class="font-extrabold text-primary text-sm">175 ج.م</p><div class="flex items-center gap-3 text-sm font-bold bg-orange-50 rounded-lg px-2"><span>−</span>1<span>+</span></div></div></div>
+          <div class="flex-1 py-1"><p class="font-bold text-sm">فراخ كرسبي</p><p class="text-[11px] text-slate-500">6 قطع</p><div class="flex items-center justify-between mt-2"><p class="font-extrabold text-primary text-sm">170 ج.م</p><div class="flex items-center gap-3 text-sm font-bold bg-orange-50 rounded-lg px-2"><span>−</span>1<span>+</span></div></div></div>
         </div>
         <div class="flex gap-3 bg-white rounded-2xl p-2.5 border border-orange-100">
           <img src="assets/mojito.jpg" class="w-20 h-20 rounded-xl object-cover" alt="">
-          <div class="flex-1 py-1"><p class="font-bold text-sm">موهيتو فراولة</p><p class="text-[11px] text-slate-500">× 4</p><div class="flex items-center justify-between mt-2"><p class="font-extrabold text-primary text-sm">220 ج.م</p><div class="flex items-center gap-3 text-sm font-bold bg-orange-50 rounded-lg px-2"><span>−</span>4<span>+</span></div></div></div>
+          <div class="flex-1 py-1"><p class="font-bold text-sm">موهيتو فراولة</p><p class="text-[11px] text-slate-500">صغير × 4</p><div class="flex items-center justify-between mt-2"><p class="font-extrabold text-primary text-sm">220 ج.م</p><div class="flex items-center gap-3 text-sm font-bold bg-orange-50 rounded-lg px-2"><span>−</span>4<span>+</span></div></div></div>
         </div>
       </div>
 
@@ -342,10 +361,10 @@
       <label class="mt-4 flex items-center gap-3 bg-white rounded-2xl p-3 border border-orange-100 text-sm font-semibold"><input type="checkbox" class="w-5 h-5 accent-[var(--primary)]"> مش محتاج أدوات أكل بلاستيك 🌱</label>
 
       <div class="bg-white rounded-2xl border border-orange-100 p-4 mt-4 space-y-2 text-sm">
-        <div class="flex justify-between"><span class="text-slate-500">الطلبات</span><span>1,764 ج.م</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">الطلبات</span><span>1,295 ج.م</span></div>
         <div class="flex justify-between"><span class="text-slate-500">التوصيل</span><span>25 ج.م</span></div>
         <div class="flex justify-between"><span class="text-slate-500">خدمة</span><span>15 ج.م</span></div>
-        <div class="flex justify-between font-extrabold text-base pt-2 border-t border-orange-100"><span>الإجمالي</span><span>1,804 ج.م</span></div>
+        <div class="flex justify-between font-extrabold text-base pt-2 border-t border-orange-100"><span>الإجمالي</span><span>1,335 ج.م</span></div>
       </div>
       <button class="w-full mt-4 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="checkout">كمّل الطلب</button>
     </div>
@@ -383,7 +402,7 @@
         <input class="flex-1 bg-white border border-orange-100 rounded-2xl px-4 py-3 text-sm outline-none" placeholder="كود خصم" value="HANA20" dir="ltr">
         <button class="bg-slate-900 text-white text-sm font-bold px-5 rounded-2xl" data-toast="تم تطبيق خصم 20% ✓">تطبيق</button>
       </div>
-      <button class="w-full mt-6 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="tracking" data-set="cartCount=0" data-toast="تم تأكيد طلبك 🎉">تأكيد الطلب · 1,804 ج.م</button>
+      <button class="w-full mt-6 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="tracking" data-set="cartCount=0" data-toast="تم تأكيد طلبك 🎉">تأكيد الطلب · 1,335 ج.م</button>
     </div>
   </section>
 
