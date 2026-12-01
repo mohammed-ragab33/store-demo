@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{{APP_NAME}} — نموذج أولي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13/dist/index.global.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style type="text/tailwindcss">
+    @theme { --color-primary: var(--primary); --color-primary-soft: var(--primary-soft); }
+  </style>
+  <link rel="stylesheet" href="proto.css">
+  <script>
+    // ===== App config: name, brand color, shared state =====
+    window.PROTO = {
+      name: '{{APP_NAME}}',
+      primary: '#0f766e',
+      primarySoft: '#ccfbf1',
+      state: { cartCount: '0', selected: 'العنصر الأول' }
+    };
+  </script>
+</head>
+<body>
+<!--
+  EXAMPLE SCREENS — replace with the client's real app.
+  Conventions: see proto.js header (data-go, data-back, data-tab, data-sheet, data-toast, data-set, data-fill).
+-->
+<div id="app">
+
+  <!-- ===== Home ===== -->
+  <section class="screen" data-screen="home" data-tabbar>
+    <header class="px-5 pt-3 pb-4 flex items-center justify-between">
+      <div>
+        <p class="text-xs text-slate-500">أهلاً بك 👋</p>
+        <h1 class="text-xl font-extrabold">{{APP_NAME}}</h1>
+      </div>
+      <button class="w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center relative" data-go="cart">
+        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+        <span class="absolute -top-1 -left-1 bg-primary text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] grid place-items-center" data-fill="cartCount">0</span>
+      </button>
+    </header>
+
+    <div class="px-5">
+      <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-3" data-sheet="search">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+        <span class="text-sm text-slate-400">ابحث هنا...</span>
+      </div>
+
+      <div class="mt-4 rounded-3xl p-5 text-white bg-linear-to-br from-primary to-slate-900">
+        <p class="text-xs opacity-80">عرض اليوم</p>
+        <p class="text-lg font-extrabold mt-1">خصم 20% على أول طلب</p>
+        <button class="mt-3 bg-white text-slate-900 text-xs font-bold px-4 py-2 rounded-full" data-toast="تم تفعيل الكود WELCOME20">استخدم الكود</button>
+      </div>
+
+      <h2 class="font-bold mt-6 mb-3">الأقسام</h2>
+      <div class="grid grid-cols-4 gap-3 text-center text-xs font-semibold">
+        <div class="pressable" data-go="list"><div class="h-14 rounded-2xl bg-primary-soft grid place-items-center text-2xl">🥬</div><p class="mt-1">خضار</p></div>
+        <div class="pressable" data-go="list"><div class="h-14 rounded-2xl bg-amber-100 grid place-items-center text-2xl">🍎</div><p class="mt-1">فاكهة</p></div>
+        <div class="pressable" data-go="list"><div class="h-14 rounded-2xl bg-rose-100 grid place-items-center text-2xl">🥩</div><p class="mt-1">لحوم</p></div>
+        <div class="pressable" data-go="list"><div class="h-14 rounded-2xl bg-sky-100 grid place-items-center text-2xl">🥛</div><p class="mt-1">ألبان</p></div>
+      </div>
+
+      <h2 class="font-bold mt-6 mb-3">الأكثر طلباً</h2>
+      <div class="space-y-3 pb-4">
+        <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-go="details" data-set="selected=طماطم بلدي">
+          <div class="w-16 h-16 rounded-xl bg-rose-50 grid place-items-center text-3xl">🍅</div>
+          <div class="flex-1"><p class="font-bold text-sm">طماطم بلدي</p><p class="text-xs text-slate-500">1 كيلو</p></div>
+          <p class="font-extrabold text-primary text-sm">12 ج.م</p>
+        </div>
+        <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-go="details" data-set="selected=موز">
+          <div class="w-16 h-16 rounded-xl bg-amber-50 grid place-items-center text-3xl">🍌</div>
+          <div class="flex-1"><p class="font-bold text-sm">موز</p><p class="text-xs text-slate-500">1 كيلو</p></div>
+          <p class="font-extrabold text-primary text-sm">25 ج.م</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== List ===== -->
+  <section class="screen" data-screen="list">
+    <header class="px-5 pt-3 pb-3 flex items-center gap-3">
+      <button data-back class="w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <h1 class="text-lg font-extrabold">القسم</h1>
+    </header>
+    <div class="px-5 grid grid-cols-2 gap-3 pb-6">
+      <div class="pressable bg-white rounded-2xl p-3 border border-slate-100" data-go="details" data-set="selected=خيار">
+        <div class="h-24 rounded-xl bg-green-50 grid place-items-center text-4xl">🥒</div>
+        <p class="font-bold text-sm mt-2">خيار</p><p class="text-primary font-extrabold text-sm">10 ج.م</p>
+      </div>
+      <div class="pressable bg-white rounded-2xl p-3 border border-slate-100" data-go="details" data-set="selected=جزر">
+        <div class="h-24 rounded-xl bg-orange-50 grid place-items-center text-4xl">🥕</div>
+        <p class="font-bold text-sm mt-2">جزر</p><p class="text-primary font-extrabold text-sm">8 ج.م</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Details ===== -->
+  <section class="screen" data-screen="details">
+    <div class="h-64 bg-primary-soft grid place-items-center text-7xl relative">
+      🛒
+      <button data-back class="absolute top-3 right-5 w-10 h-10 rounded-full bg-white grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+    </div>
+    <div class="p-5">
+      <h1 class="text-2xl font-extrabold" data-fill="selected">المنتج</h1>
+      <p class="text-sm text-slate-500 mt-2 leading-7">وصف مختصر للمنتج يوضح مميزاته وطريقة استخدامه بشكل واضح للعميل.</p>
+      <button class="w-full mt-6 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-set="cartCount=1" data-toast="تمت الإضافة للسلة ✓" data-go="cart">أضف للسلة</button>
+    </div>
+  </section>
+
+  <!-- ===== Cart ===== -->
+  <section class="screen" data-screen="cart" data-tabbar>
+    <header class="px-5 pt-3 pb-3"><h1 class="text-xl font-extrabold">السلة</h1></header>
+    <div class="px-5">
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 flex items-center gap-3">
+        <div class="w-14 h-14 rounded-xl bg-primary-soft grid place-items-center text-2xl">🛒</div>
+        <div class="flex-1"><p class="font-bold text-sm" data-fill="selected"></p><p class="text-xs text-slate-500">الكمية: 1</p></div>
+      </div>
+      <button class="w-full mt-6 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="success">تأكيد الطلب</button>
+    </div>
+  </section>
+
+  <!-- ===== Success ===== -->
+  <section class="screen" data-screen="success">
+    <div class="h-full flex flex-col items-center justify-center text-center px-8">
+      <div class="w-24 h-24 rounded-full bg-primary-soft grid place-items-center"><i data-lucide="check" class="w-12 h-12 text-primary"></i></div>
+      <h1 class="text-2xl font-extrabold mt-6">تم استلام طلبك</h1>
+      <p class="text-sm text-slate-500 mt-2">هنتواصل معاك خلال دقائق لتأكيد التوصيل</p>
+      <button class="mt-8 bg-primary text-white font-bold py-3 px-10 rounded-2xl" data-go="home" data-set="cartCount=0">الرجوع للرئيسية</button>
+    </div>
+  </section>
+
+  <!-- ===== Profile ===== -->
+  <section class="screen" data-screen="profile" data-tabbar>
+    <header class="px-5 pt-3 pb-3"><h1 class="text-xl font-extrabold">حسابي</h1></header>
+    <div class="px-5 space-y-2">
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 flex items-center gap-3" data-toast="قريباً"><i data-lucide="map-pin" class="w-5 h-5 text-primary"></i><span class="text-sm font-semibold">العناوين</span></div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 flex items-center gap-3" data-toast="قريباً"><i data-lucide="receipt" class="w-5 h-5 text-primary"></i><span class="text-sm font-semibold">طلباتي</span></div>
+    </div>
+  </section>
+
+  <!-- ===== Tab bar ===== -->
+  <nav class="tabbar">
+    <button data-tab="home"><i data-lucide="home"></i>الرئيسية</button>
+    <button data-tab="cart"><i data-lucide="shopping-bag"></i>السلة</button>
+    <button data-tab="profile"><i data-lucide="user"></i>حسابي</button>
+  </nav>
+
+  <!-- ===== Sheets ===== -->
+  <div class="sheet" id="search">
+    <h3 class="font-bold mb-3">بحث</h3>
+    <input class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm" placeholder="اكتب اسم المنتج">
+    <button class="w-full mt-4 bg-primary text-white font-bold py-3 rounded-xl" data-close data-go="list">بحث</button>
+  </div>
+</div>
+
+<script src="proto.js"></script>
+</body>
+</html>

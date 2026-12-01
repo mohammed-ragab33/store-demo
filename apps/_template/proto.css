@@ -1,0 +1,75 @@
+/* Prototype shell: phone frame + screens + tab bar + sheets + toast.
+   Shared by every prototype (each app keeps its own copy). */
+:root {
+  --primary: #0f766e;
+  --primary-soft: #ccfbf1;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+}
+* { box-sizing: border-box; font-family: 'Cairo', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body { background: #e2e8f0; color: var(--text); }
+
+/* ---------- Desktop: centered phone frame ---------- */
+.stage { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px 16px; }
+.device {
+  position: relative; width: 390px; height: 844px; max-height: calc(100vh - 90px);
+  background: #0b0b0f; border-radius: 54px; padding: 12px;
+  box-shadow: 0 30px 80px rgba(15, 23, 42, .35), inset 0 0 0 2px #2a2a33;
+}
+.device::before { /* dynamic island */
+  content: ""; position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+  width: 110px; height: 32px; background: #000; border-radius: 20px; z-index: 50;
+}
+#app { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 42px; background: var(--bg); }
+.stage-caption { font-size: 13px; color: #475569; text-align: center; }
+.stage-caption b { color: #0f172a; }
+
+/* ---------- Status bar (desktop only) ---------- */
+.statusbar { position: absolute; top: 0; inset-inline: 0; height: 50px; z-index: 40; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0; font-size: 14px; font-weight: 700; direction: ltr; pointer-events: none; }
+
+/* ---------- Screens ---------- */
+.screen { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; display: none; padding-top: 50px; scrollbar-width: none; }
+.screen::-webkit-scrollbar { display: none; }
+.screen.active { display: block; animation: screenIn .22s ease-out; }
+.screen.has-tabbar { padding-bottom: 88px; }
+@keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Tab bar ---------- */
+.tabbar { position: absolute; bottom: 0; inset-inline: 0; z-index: 30; display: none; justify-content: space-around; background: rgba(255,255,255,.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 8px 6px calc(14px + env(safe-area-inset-bottom)); }
+.tabbar.visible { display: flex; }
+.tabbar button { flex: 1; background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.tabbar button svg { width: 22px; height: 22px; }
+.tabbar button.active { color: var(--primary); }
+
+/* ---------- Bottom sheet ---------- */
+.sheet-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,.45); z-index: 60; display: none; }
+.sheet { position: absolute; bottom: 0; inset-inline: 0; z-index: 61; background: var(--surface); border-radius: 26px 26px 0 0; padding: 10px 20px 28px; max-height: 85%; overflow-y: auto; display: none; }
+.sheet::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--border); margin: 0 auto 14px; }
+.sheet.open, .sheet-backdrop.open { display: block; }
+.sheet.open { animation: sheetUp .25s ease-out; }
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
+
+/* ---------- Toast ---------- */
+.toast { position: absolute; left: 50%; bottom: 110px; transform: translate(-50%, 20px); opacity: 0; z-index: 80; background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; transition: .25s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Small helpers ---------- */
+[data-go], [data-back], [data-sheet], [data-close], [data-toast] { cursor: pointer; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.pressable { transition: transform .12s; }
+.pressable:active { transform: scale(.97); }
+
+/* ---------- Phone: full screen, no frame (keep LAST so it overrides) ---------- */
+@media (max-width: 500px) {
+  body { background: var(--bg); }
+  .stage { padding: 0; gap: 0; height: 100%; }
+  .device { width: 100%; height: 100%; max-height: none; border-radius: 0; padding: 0; box-shadow: none; background: var(--bg); }
+  .device::before, .stage-caption, .statusbar { display: none; }
+  #app { border-radius: 0; }
+  .screen { padding-top: calc(8px + env(safe-area-inset-top)); }
+}
