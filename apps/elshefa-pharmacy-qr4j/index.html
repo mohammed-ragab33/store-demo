@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>صيدلية الشفاء — نموذج أولي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13/dist/index.global.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style type="text/tailwindcss">
+    @theme { --color-primary: var(--primary); --color-primary-soft: var(--primary-soft); }
+  </style>
+  <link rel="stylesheet" href="proto.css">
+  <style>
+    .choice.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .choice.selected .dot { border-color: var(--primary); box-shadow: inset 0 0 0 4px #fff; background: var(--primary); }
+    .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .switch { appearance: none; width: 44px; height: 26px; border-radius: 99px; background: #cbd5e1; position: relative; transition: .2s; cursor: pointer; flex-shrink: 0; }
+    .switch::after { content: ""; position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+    .switch:checked { background: var(--primary); }
+    .switch:checked::after { right: 21px; }
+    @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(14,159,142,.45); } 100% { box-shadow: 0 0 0 18px rgba(14,159,142,0); } }
+    .pulse { animation: pulseRing 1.6s infinite; }
+  </style>
+  <script>
+    window.PROTO = {
+      name: 'صيدلية الشفاء',
+      primary: '#0e9f8e',
+      primarySoft: '#d5f5f0',
+      state: { cartCount: '3', pName: 'بانادول إكسترا', pDesc: 'مسكن للصداع وآلام الأسنان والعضلات وخافض للحرارة.', pPrice: '78 ج.م', pEmoji: '💊', pRx: 'no', doctor: 'د. منى عبد الرحمن', payment: 'كاش عند الاستلام' },
+      onScreen(name, s) {
+        const badge = document.getElementById('rx-badge');
+        if (badge) badge.style.display = s.pRx === 'yes' ? 'flex' : 'none';
+      }
+    };
+    // single-choice groups: <div data-choices> <div class="choice" data-set="...">
+    document.addEventListener('click', e => {
+      const c = e.target.closest('[data-choices] > *');
+      if (!c) return;
+      [...c.parentElement.children].forEach(x => x.classList.toggle(x.classList.contains('chip') ? 'selected' : 'selected', x === c));
+    });
+  </script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== 1. Splash ===== -->
+  <section class="screen" data-screen="splash">
+    <div class="h-full flex flex-col items-center justify-between text-center px-8 pb-10 pt-16 bg-linear-to-b from-primary-soft to-white">
+      <div></div>
+      <div>
+        <div class="w-24 h-24 mx-auto rounded-[28px] bg-primary grid place-items-center shadow-lg shadow-primary/30">
+          <i data-lucide="cross" class="w-12 h-12 text-white"></i>
+        </div>
+        <h1 class="text-3xl font-extrabold mt-6">صيدلية الشفاء</h1>
+        <p class="text-slate-500 mt-2 leading-7">روشتتك ودواك لحد باب البيت<br>واستشير دكتور في أي وقت</p>
+        <div class="flex justify-center gap-6 mt-8 text-xs font-semibold text-slate-600">
+          <div><div class="w-12 h-12 mx-auto rounded-2xl bg-white grid place-items-center mb-1 shadow-sm"><i data-lucide="file-text" class="w-5 h-5 text-primary"></i></div>ارفع روشتة</div>
+          <div><div class="w-12 h-12 mx-auto rounded-2xl bg-white grid place-items-center mb-1 shadow-sm"><i data-lucide="truck" class="w-5 h-5 text-primary"></i></div>توصيل سريع</div>
+          <div><div class="w-12 h-12 mx-auto rounded-2xl bg-white grid place-items-center mb-1 shadow-sm"><i data-lucide="stethoscope" class="w-5 h-5 text-primary"></i></div>استشارة طبيب</div>
+        </div>
+      </div>
+      <button class="w-full bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="login">يلا نبدأ</button>
+    </div>
+  </section>
+
+  <!-- ===== 2. Login ===== -->
+  <section class="screen" data-screen="login">
+    <div class="px-6 pt-6">
+      <button data-back class="w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <h1 class="text-2xl font-extrabold mt-8">أهلاً بيك 👋</h1>
+      <p class="text-slate-500 mt-2">اكتب رقم موبايلك وهنبعتلك كود تأكيد</p>
+      <label class="block text-sm font-semibold mt-8 mb-2">رقم الموبايل</label>
+      <div class="flex gap-2" dir="ltr">
+        <div class="bg-white border border-slate-200 rounded-2xl px-4 py-4 font-bold text-sm">🇪🇬 +20</div>
+        <input class="flex-1 bg-white border-2 border-primary rounded-2xl px-4 py-4 font-bold tracking-widest outline-none" value="10 1234 5678" inputmode="tel">
+      </div>
+      <button class="w-full mt-8 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="otp">إرسال الكود</button>
+      <p class="text-xs text-slate-400 text-center mt-4">بالمتابعة إنت موافق على الشروط وسياسة الخصوصية</p>
+    </div>
+  </section>
+
+  <!-- ===== 3. OTP ===== -->
+  <section class="screen" data-screen="otp">
+    <div class="px-6 pt-6">
+      <button data-back class="w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <h1 class="text-2xl font-extrabold mt-8">كود التأكيد</h1>
+      <p class="text-slate-500 mt-2">بعتنا كود من 4 أرقام على <span dir="ltr" class="font-bold text-slate-700">+20 10 1234 5678</span></p>
+      <div class="flex justify-center gap-3 mt-8" dir="ltr">
+        <div class="w-14 h-16 rounded-2xl bg-white border-2 border-primary grid place-items-center text-2xl font-extrabold">4</div>
+        <div class="w-14 h-16 rounded-2xl bg-white border-2 border-primary grid place-items-center text-2xl font-extrabold">8</div>
+        <div class="w-14 h-16 rounded-2xl bg-white border-2 border-primary grid place-items-center text-2xl font-extrabold">2</div>
+        <div class="w-14 h-16 rounded-2xl bg-white border-2 border-slate-200 grid place-items-center text-2xl font-extrabold text-slate-300">_</div>
+      </div>
+      <p class="text-center text-sm text-slate-500 mt-6">إعادة الإرسال بعد <b class="text-primary">0:42</b></p>
+      <button class="w-full mt-8 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="home" data-toast="أهلاً بيك في صيدلية الشفاء 💚">تأكيد</button>
+    </div>
+  </section>
+
+  <!-- ===== 4. Home ===== -->
+  <section class="screen" data-screen="home" data-tabbar>
+    <header class="px-5 pt-3 pb-3 flex items-center justify-between">
+      <div>
+        <p class="text-xs text-slate-500 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> التوصيل إلى</p>
+        <p class="font-bold text-sm">المعادي، شارع 9 <i data-lucide="chevron-down" class="w-3 h-3 inline"></i></p>
+      </div>
+      <button class="w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center relative" data-toast="مفيش إشعارات جديدة">
+        <i data-lucide="bell" class="w-5 h-5"></i><span class="absolute top-2 left-2.5 w-2 h-2 bg-rose-500 rounded-full"></span>
+      </button>
+    </header>
+    <div class="px-5">
+      <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-3" data-go="meds">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+        <span class="text-sm text-slate-400">دور على دوا أو منتج...</span>
+      </div>
+
+      <!-- Prescription hero -->
+      <div class="mt-4 rounded-3xl p-5 text-white bg-linear-to-br from-primary to-teal-800 relative overflow-hidden pressable" data-go="rx">
+        <div class="absolute -left-6 -bottom-8 w-32 h-32 rounded-full bg-white/10"></div>
+        <div class="absolute left-6 top-5 w-14 h-14 rounded-2xl bg-white/15 grid place-items-center"><i data-lucide="camera" class="w-7 h-7"></i></div>
+        <p class="text-xs opacity-80">أسرع طريقة</p>
+        <p class="text-xl font-extrabold mt-1">صوّر روشتتك<br>واحنا نجهزها</p>
+        <span class="inline-flex items-center gap-1 mt-3 bg-white text-teal-800 text-xs font-bold px-4 py-2 rounded-full">ارفع الروشتة <i data-lucide="arrow-left" class="w-3 h-3"></i></span>
+      </div>
+
+      <div class="grid grid-cols-4 gap-3 mt-5 text-center text-[11px] font-bold">
+        <div class="pressable" data-go="meds"><div class="h-16 rounded-2xl bg-sky-100 grid place-items-center"><i data-lucide="pill" class="w-7 h-7 text-sky-600"></i></div><p class="mt-1.5">الأدوية</p></div>
+        <div class="pressable" data-go="doctors"><div class="h-16 rounded-2xl bg-violet-100 grid place-items-center"><i data-lucide="stethoscope" class="w-7 h-7 text-violet-600"></i></div><p class="mt-1.5">استشارة طبيب</p></div>
+        <div class="pressable" data-go="offers"><div class="h-16 rounded-2xl bg-amber-100 grid place-items-center"><i data-lucide="badge-percent" class="w-7 h-7 text-amber-600"></i></div><p class="mt-1.5">العروض</p></div>
+        <div class="pressable" data-go="beauty"><div class="h-16 rounded-2xl bg-pink-100 grid place-items-center"><i data-lucide="sparkles" class="w-7 h-7 text-pink-600"></i></div><p class="mt-1.5">كوزمتكس</p></div>
+      </div>
+
+      <!-- Reminder card -->
+      <div class="mt-5 bg-white rounded-2xl p-4 border border-slate-100 flex items-center gap-3 pressable" data-go="reminders">
+        <div class="w-11 h-11 rounded-xl bg-primary-soft grid place-items-center"><i data-lucide="alarm-clock" class="w-5 h-5 text-primary"></i></div>
+        <div class="flex-1"><p class="text-sm font-bold">ميعاد دواك الجاي</p><p class="text-xs text-slate-500">جلوكوفاج 500 — الساعة 9:00 مساءً</p></div>
+        <i data-lucide="chevron-left" class="w-5 h-5 text-slate-400"></i>
+      </div>
+
+      <div class="flex items-center justify-between mt-6 mb-3"><h2 class="font-bold">الأكثر طلباً</h2><span class="text-xs text-primary font-bold" data-go="meds">عرض الكل</span></div>
+      <div class="flex gap-3 overflow-x-auto no-scrollbar pb-4 -mx-5 px-5">
+        <div class="pressable shrink-0 w-36 bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=بانادول إكسترا;pPrice=78 ج.م;pEmoji=💊;pRx=no;pDesc=مسكن للصداع وآلام الأسنان والعضلات وخافض للحرارة.">
+          <div class="h-24 rounded-xl bg-sky-50 grid place-items-center text-4xl">💊</div>
+          <p class="font-bold text-xs mt-2">بانادول إكسترا</p><p class="text-[11px] text-slate-500">24 قرص</p>
+          <div class="flex items-center justify-between mt-1"><p class="text-primary font-extrabold text-sm">78 ج.م</p><span class="w-7 h-7 rounded-lg bg-primary text-white grid place-items-center"><i data-lucide="plus" class="w-4 h-4"></i></span></div>
+        </div>
+        <div class="pressable shrink-0 w-36 bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=فيتامين سي 1000;pPrice=95 ج.م;pEmoji=🍊;pRx=no;pDesc=فوار لتقوية المناعة، قرص واحد يومياً بعد الأكل.">
+          <div class="h-24 rounded-xl bg-orange-50 grid place-items-center text-4xl">🍊</div>
+          <p class="font-bold text-xs mt-2">فيتامين سي 1000</p><p class="text-[11px] text-slate-500">20 قرص فوار</p>
+          <div class="flex items-center justify-between mt-1"><p class="text-primary font-extrabold text-sm">95 ج.م</p><span class="w-7 h-7 rounded-lg bg-primary text-white grid place-items-center"><i data-lucide="plus" class="w-4 h-4"></i></span></div>
+        </div>
+        <div class="pressable shrink-0 w-36 bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=أوجمنتين 1 جم;pPrice=164 ج.م;pEmoji=💉;pRx=yes;pDesc=مضاد حيوي واسع المجال. يُصرف بروشتة طبيب فقط.">
+          <div class="h-24 rounded-xl bg-rose-50 grid place-items-center text-4xl">💉</div>
+          <p class="font-bold text-xs mt-2">أوجمنتين 1 جم</p><p class="text-[11px] text-slate-500">14 قرص</p>
+          <div class="flex items-center justify-between mt-1"><p class="text-primary font-extrabold text-sm">164 ج.م</p><span class="w-7 h-7 rounded-lg bg-primary text-white grid place-items-center"><i data-lucide="plus" class="w-4 h-4"></i></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5. Upload prescription ===== -->
+  <section class="screen" data-screen="rx">
+    <header class="px-5 pt-3 pb-3 flex items-center gap-3">
+      <button data-back class="w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <h1 class="text-lg font-extrabold">ارفع روشتتك</h1>
+    </header>
+    <div class="px-5 pb-6">
+      <div class="border-2 border-dashed border-primary/40 bg-primary-soft/50 rounded-3xl p-5 text-center pressable" data-sheet="rx-source">
+        <div class="relative w-40 h-48 mx-auto bg-white rounded-xl shadow-md rotate-[-3deg] p-3 text-right">
+          <p class="text-[9px] font-bold text-primary">د. أحمد سليم — باطنة</p>
+          <div class="h-px bg-slate-200 my-1.5"></div>
+          <p class="text-[10px] text-slate-500 italic">Rx</p>
+          <div class="space-y-1.5 mt-1"><div class="h-1.5 bg-slate-200 rounded w-4/5"></div><div class="h-1.5 bg-slate-200 rounded w-3/5"></div><div class="h-1.5 bg-slate-200 rounded w-4/5"></div><div class="h-1.5 bg-slate-200 rounded w-2/5"></div></div>
+          <span class="absolute -top-2 -left-2 w-7 h-7 rounded-full bg-primary text-white grid place-items-center"><i data-lucide="check" class="w-4 h-4"></i></span>
+        </div>
+        <p class="text-sm font-bold mt-4">روشتة_دكتور_أحمد.jpg</p>
+        <p class="text-xs text-primary font-semibold mt-1">اضغط لتغيير الصورة أو إضافة صفحة تانية</p>
+      </div>
+
+      <label class="block text-sm font-bold mt-5 mb-2">ملاحظات للصيدلي (اختياري)</label>
+      <textarea class="w-full bg-white border border-slate-200 rounded-2xl p-4 text-sm h-20 outline-none" placeholder="مثلاً: عايز البديل الأرخص لو متاح"></textarea>
+
+      <label class="block text-sm font-bold mt-4 mb-2">هتستلم إزاي؟</label>
+      <div class="grid grid-cols-2 gap-3" data-choices>
+        <div class="choice selected border-2 border-slate-200 rounded-2xl p-3 flex items-center gap-2 bg-white"><span class="dot w-4 h-4 rounded-full border-2 border-slate-300"></span><div><p class="text-sm font-bold">توصيل</p><p class="text-[11px] text-slate-500">خلال 45 دقيقة</p></div></div>
+        <div class="choice border-2 border-slate-200 rounded-2xl p-3 flex items-center gap-2 bg-white"><span class="dot w-4 h-4 rounded-full border-2 border-slate-300"></span><div><p class="text-sm font-bold">استلام</p><p class="text-[11px] text-slate-500">من الفرع</p></div></div>
+      </div>
+
+      <div class="mt-4 bg-white rounded-2xl p-4 border border-slate-100 flex items-center gap-3">
+        <i data-lucide="map-pin" class="w-5 h-5 text-primary"></i>
+        <div class="flex-1"><p class="text-sm font-bold">البيت</p><p class="text-xs text-slate-500">المعادي، شارع 9، عمارة 12، الدور 3</p></div>
+        <span class="text-xs text-primary font-bold" data-toast="تغيير العنوان — قريباً">تغيير</span>
+      </div>
+
+      <button class="w-full mt-6 bg-primary text-white font-bold py-4 rounded-2xl pressable flex items-center justify-center gap-2" data-go="rx-status"><i data-lucide="send" class="w-5 h-5"></i> ابعت للصيدلية</button>
+      <p class="text-[11px] text-slate-400 text-center mt-3 flex items-center justify-center gap-1"><i data-lucide="lock" class="w-3 h-3"></i> روشتتك بيشوفها الصيدلي بس</p>
+    </div>
+  </section>
+
+  <!-- ===== 6. Prescription status + quote ===== -->
+  <section class="screen" data-screen="rx-status">
+    <header class="px-5 pt-3 pb-3 flex items-center gap-3">
+      <button data-go="home" class="w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <h1 class="text-lg font-extrabold">روشتة #2418</h1>
+    </header>
+    <div class="px-5 pb-6">
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-primary-soft grid place-items-center pulse"><i data-lucide="check-check" class="w-6 h-6 text-primary"></i></div>
+        <div><p class="font-bold text-sm">د. سارة الصيدلانية راجعت روشتتك</p><p class="text-xs text-slate-500">من دقيقتين · كل الأدوية متوفرة ✓</p></div>
+      </div>
+
+      <div class="flex items-center gap-2 mt-4 text-[11px] font-bold">
+        <span class="flex-1 text-center py-2 rounded-xl bg-primary text-white">اتبعتت</span>
+        <span class="flex-1 text-center py-2 rounded-xl bg-primary text-white">اتراجعت</span>
+        <span class="flex-1 text-center py-2 rounded-xl bg-primary-soft text-primary">موافقتك</span>
+        <span class="flex-1 text-center py-2 rounded-xl bg-slate-100 text-slate-400">التوصيل</span>
+      </div>
+
+      <h2 class="font-bold mt-5 mb-3">عرض السعر</h2>
+      <div class="bg-white rounded-2xl border border-slate-100 divide-y divide-slate-100">
+        <div class="p-4 flex items-center gap-3"><span class="text-2xl">💉</span><div class="flex-1"><p class="text-sm font-bold">أوجمنتين 1 جم</p><p class="text-xs text-slate-500">علبة × 1 · قرص كل 12 ساعة</p></div><p class="font-bold text-sm">164 ج.م</p></div>
+        <div class="p-4 flex items-center gap-3"><span class="text-2xl">💊</span><div class="flex-1"><p class="text-sm font-bold">كونجستال</p><p class="text-xs text-slate-500">شريط × 2 · قرص 3 مرات يومياً</p></div><p class="font-bold text-sm">56 ج.م</p></div>
+        <div class="p-4 flex items-center gap-3"><span class="text-2xl">🧴</span><div class="flex-1"><p class="text-sm font-bold">أوترفين بخاخ أنف</p><p class="text-xs text-slate-500">عبوة × 1</p><p class="text-[11px] text-primary font-bold mt-0.5">↓ بديل أرخص متاح: نازوفلو 38 ج.م</p></div><p class="font-bold text-sm">62 ج.م</p></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-100 p-4 mt-3 space-y-2 text-sm">
+        <div class="flex justify-between"><span class="text-slate-500">الأدوية</span><span>282 ج.م</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">التوصيل</span><span class="text-primary font-bold">مجاناً</span></div>
+        <div class="flex justify-between font-extrabold text-base pt-2 border-t border-slate-100"><span>الإجمالي</span><span>282 ج.م</span></div>
+      </div>
+      <button class="w-full mt-5 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-set="cartCount=3" data-go="cart">وافق واطلب</button>
+      <button class="w-full mt-2 text-slate-600 font-bold py-3 rounded-2xl border border-slate-200 bg-white" data-go="chat" data-set="doctor=د. سارة (الصيدلانية)">اسأل الصيدلي</button>
+    </div>
+  </section>
+
+  <!-- ===== 7. Medicines ===== -->
+  <section class="screen" data-screen="meds">
+    <header class="px-5 pt-3 pb-3 flex items-center gap-3">
+      <button data-back class="w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <div class="flex-1 flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5"><i data-lucide="search" class="w-4 h-4 text-slate-400"></i><input class="flex-1 text-sm outline-none bg-transparent" placeholder="اسم الدوا أو المادة الفعالة"></div>
+    </header>
+    <div class="flex gap-2 overflow-x-auto no-scrollbar px-5 pb-3 text-xs font-bold" data-choices>
+      <span class="chip selected shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">الكل</span>
+      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">برد وكحة</span>
+      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">مسكنات</span>
+      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">فيتامينات</span>
+      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">ضغط وسكر</span>
+      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">أطفال</span>
+    </div>
+    <div class="px-5 space-y-3 pb-6">
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=كونجستال;pPrice=28 ج.م;pEmoji=🤧;pRx=no;pDesc=لأعراض البرد والزكام والرشح والصداع. قرص كل 8 ساعات.">
+        <div class="w-16 h-16 rounded-xl bg-sky-50 grid place-items-center text-3xl">🤧</div>
+        <div class="flex-1"><p class="font-bold text-sm">كونجستال</p><p class="text-xs text-slate-500">برد وزكام · 20 قرص</p></div>
+        <p class="font-extrabold text-primary text-sm">28 ج.م</p>
+      </div>
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=بانادول إكسترا;pPrice=78 ج.م;pEmoji=💊;pRx=no;pDesc=مسكن للصداع وآلام الأسنان والعضلات وخافض للحرارة.">
+        <div class="w-16 h-16 rounded-xl bg-blue-50 grid place-items-center text-3xl">💊</div>
+        <div class="flex-1"><p class="font-bold text-sm">بانادول إكسترا</p><p class="text-xs text-slate-500">مسكن · 24 قرص</p></div>
+        <p class="font-extrabold text-primary text-sm">78 ج.م</p>
+      </div>
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=جلوكوفاج 500;pPrice=42 ج.م;pEmoji=🩸;pRx=yes;pDesc=لعلاج السكر من النوع التاني. يُصرف بروشتة طبيب.">
+        <div class="w-16 h-16 rounded-xl bg-rose-50 grid place-items-center text-3xl">🩸</div>
+        <div class="flex-1"><p class="font-bold text-sm">جلوكوفاج 500</p><p class="text-xs text-slate-500">سكر · 50 قرص</p><span class="inline-block text-[10px] font-bold text-amber-700 bg-amber-100 rounded px-1.5 mt-0.5">بروشتة</span></div>
+        <p class="font-extrabold text-primary text-sm">42 ج.م</p>
+      </div>
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=فيتامين د 50000;pPrice=65 ج.م;pEmoji=☀️;pRx=no;pDesc=كبسولة أسبوعياً لعلاج نقص فيتامين د.">
+        <div class="w-16 h-16 rounded-xl bg-yellow-50 grid place-items-center text-3xl">☀️</div>
+        <div class="flex-1"><p class="font-bold text-sm">فيتامين د 50000</p><p class="text-xs text-slate-500">فيتامينات · 4 كبسولات</p></div>
+        <p class="font-extrabold text-primary text-sm">65 ج.م</p>
+      </div>
+      <div class="pressable flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=بروفين شراب أطفال;pPrice=36 ج.م;pEmoji=🧸;pRx=no;pDesc=خافض حرارة ومسكن للأطفال. الجرعة حسب الوزن.">
+        <div class="w-16 h-16 rounded-xl bg-pink-50 grid place-items-center text-3xl">🧸</div>
+        <div class="flex-1"><p class="font-bold text-sm">بروفين شراب أطفال</p><p class="text-xs text-slate-500">أطفال · 100 مل</p></div>
+        <p class="font-extrabold text-primary text-sm">36 ج.م</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 8. Product ===== -->
+  <section class="screen" data-screen="product">
+    <div class="h-64 bg-primary-soft grid place-items-center text-8xl relative">
+      <span data-fill="pEmoji">💊</span>
+      <button data-back class="absolute top-3 right-5 w-10 h-10 rounded-full bg-white grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <button class="absolute top-3 left-5 w-10 h-10 rounded-full bg-white grid place-items-center" data-toast="اتضاف للمفضلة ♥"><i data-lucide="heart" class="w-5 h-5"></i></button>
+    </div>
+    <div class="p-5 -mt-6 bg-[var(--bg)] rounded-t-3xl relative">
+      <div id="rx-badge" class="items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold rounded-xl px-3 py-2 mb-3" style="display:none">
+        <i data-lucide="file-warning" class="w-4 h-4"></i> الدوا ده بيتصرف بروشتة — هنطلب صورتها قبل التوصيل
+      </div>
+      <div class="flex items-start justify-between">
+        <h1 class="text-2xl font-extrabold" data-fill="pName">المنتج</h1>
+        <p class="text-xl font-extrabold text-primary" data-fill="pPrice"></p>
+      </div>
+      <p class="text-sm text-slate-500 mt-2 leading-7" data-fill="pDesc"></p>
+      <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+        <div class="bg-white rounded-xl p-3 border border-slate-100"><i data-lucide="package-check" class="w-5 h-5 mx-auto text-primary"></i><p class="text-[11px] font-bold mt-1">متوفر</p></div>
+        <div class="bg-white rounded-xl p-3 border border-slate-100"><i data-lucide="truck" class="w-5 h-5 mx-auto text-primary"></i><p class="text-[11px] font-bold mt-1">45 دقيقة</p></div>
+        <div class="bg-white rounded-xl p-3 border border-slate-100"><i data-lucide="shield-check" class="w-5 h-5 mx-auto text-primary"></i><p class="text-[11px] font-bold mt-1">أصلي 100%</p></div>
+      </div>
+      <h3 class="font-bold mt-5 mb-2 text-sm">بدائل متاحة</h3>
+      <div class="flex gap-2 text-xs">
+        <span class="bg-white border border-slate-200 rounded-xl px-3 py-2"><b>بديل محلي</b> · أرخص 20%</span>
+        <span class="bg-white border border-slate-200 rounded-xl px-3 py-2"><b>نفس المادة</b> · تركيز أقل</span>
+      </div>
+      <div class="flex items-center gap-3 mt-6">
+        <div class="flex items-center gap-4 bg-white border border-slate-200 rounded-2xl px-4 py-3 font-bold"><span data-toast="الحد الأدنى 1">−</span><span>1</span><span data-toast="تقدر تزود الكمية من السلة">+</span></div>
+        <button class="flex-1 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-set="cartCount=4" data-toast="اتضاف للسلة ✓" data-back>أضف للسلة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 9. Doctors ===== -->
+  <section class="screen" data-screen="doctors">
+    <header class="px-5 pt-3 pb-3 flex items-center gap-3">
+      <button data-back class="w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <h1 class="text-lg font-extrabold">استشارة طبيب</h1>
+    </header>
+    <div class="px-5">
+      <div class="rounded-2xl p-4 bg-violet-50 border border-violet-100 flex items-center gap-3">
+        <i data-lucide="video" class="w-6 h-6 text-violet-600"></i>
+        <p class="text-xs text-violet-900 font-semibold leading-6">اتكلم مع دكتور شات أو مكالمة فيديو، والروشتة توصلك على التطبيق وتطلبها على طول</p>
+      </div>
+    </div>
+    <div class="flex gap-2 overflow-x-auto no-scrollbar px-5 py-3 text-xs font-bold" data-choices>
+      <span class="chip selected shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">كل التخصصات</span>
+      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">باطنة</span>
+      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">أطفال</span>
+      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">جلدية</span>
+      <span class="chip shrink-0 border border-slate-200 bg-white rounded-full px-4 py-2">نسا وتوليد</span>
+    </div>
+    <div class="px-5 space-y-3 pb-6">
+      <div class="bg-white rounded-2xl p-4 border border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-14 h-14 rounded-2xl bg-violet-100 grid place-items-center text-2xl">👩‍⚕️</div>
+          <div class="flex-1"><p class="font-bold text-sm">د. منى عبد الرحمن</p><p class="text-xs text-slate-500">استشاري باطنة · 15 سنة خبرة</p><p class="text-xs mt-0.5"><span class="text-amber-500">★</span> 4.9 <span class="text-slate-400">(320 تقييم)</span></p></div>
+          <span class="flex items-center gap-1 text-[10px] font-bold text-green-700 bg-green-100 rounded-full px-2 py-1"><span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>متاحة</span>
+        </div>
+        <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100"><p class="text-sm"><b class="text-primary">150 ج.م</b> <span class="text-xs text-slate-500">/ استشارة</span></p><button class="bg-primary text-white text-xs font-bold px-4 py-2 rounded-xl" data-set="doctor=د. منى عبد الرحمن" data-sheet="consult">احجز دلوقتي</button></div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-14 h-14 rounded-2xl bg-sky-100 grid place-items-center text-2xl">👨‍⚕️</div>
+          <div class="flex-1"><p class="font-bold text-sm">د. كريم حسن</p><p class="text-xs text-slate-500">أخصائي أطفال · 9 سنين خبرة</p><p class="text-xs mt-0.5"><span class="text-amber-500">★</span> 4.8 <span class="text-slate-400">(210 تقييم)</span></p></div>
+          <span class="flex items-center gap-1 text-[10px] font-bold text-green-700 bg-green-100 rounded-full px-2 py-1"><span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>متاح</span>
+        </div>
+        <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100"><p class="text-sm"><b class="text-primary">120 ج.م</b> <span class="text-xs text-slate-500">/ استشارة</span></p><button class="bg-primary text-white text-xs font-bold px-4 py-2 rounded-xl" data-set="doctor=د. كريم حسن" data-sheet="consult">احجز دلوقتي</button></div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 opacity-80">
+        <div class="flex items-center gap-3">
+          <div class="w-14 h-14 rounded-2xl bg-pink-100 grid place-items-center text-2xl">👩‍⚕️</div>
+          <div class="flex-1"><p class="font-bold text-sm">د. ياسمين فؤاد</p><p class="text-xs text-slate-500">أخصائية جلدية · 11 سنة خبرة</p><p class="text-xs mt-0.5"><span class="text-amber-500">★</span> 4.9 <span class="text-slate-400">(180 تقييم)</span></p></div>
+          <span class="text-[10px] font-bold text-slate-500 bg-slate-100 rounded-full px-2 py-1">بعد ساعة</span>
+        </div>
+        <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100"><p class="text-sm"><b class="text-primary">180 ج.م</b> <span class="text-xs text-slate-500">/ استشارة</span></p><button class="bg-white border border-primary text-primary text-xs font-bold px-4 py-2 rounded-xl" data-toast="هنبعتلك إشعار أول ما الدكتورة تبقى متاحة">ذكرني</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 10. Chat ===== -->
+  <section class="screen" data-screen="chat">
+    <header class="px-5 pt-3 pb-3 flex items-center gap-3 bg-white border-b border-slate-100 sticky top-0 z-10">
+      <button data-back class="w-10 h-10 rounded-full bg-slate-50 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <div class="w-10 h-10 rounded-full bg-violet-100 grid place-items-center">👩‍⚕️</div>
+      <div class="flex-1"><p class="font-bold text-sm" data-fill="doctor"></p><p class="text-[11px] text-green-600 font-semibold">أونلاين</p></div>
+      <button class="w-10 h-10 rounded-full bg-primary-soft grid place-items-center" data-toast="جاري الاتصال بالفيديو..."><i data-lucide="video" class="w-5 h-5 text-primary"></i></button>
+    </header>
+    <div class="px-4 py-4 space-y-3 text-sm pb-24">
+      <p class="text-center text-[11px] text-slate-400">النهارده 8:12 م</p>
+      <div class="max-w-[80%] bg-white rounded-2xl rounded-tr-md p-3 border border-slate-100">أهلاً بيك 👋 احكيلي إيه الأعراض اللي عندك ومن إمتى؟</div>
+      <div class="max-w-[80%] mr-auto bg-primary text-white rounded-2xl rounded-tl-md p-3">عندي احتقان في الزور وحرارة 38 من امبارح</div>
+      <div class="max-w-[80%] bg-white rounded-2xl rounded-tr-md p-3 border border-slate-100">في كحة أو صعوبة في البلع؟ وبتاخد أي أدوية حالياً؟</div>
+      <div class="max-w-[80%] mr-auto bg-primary text-white rounded-2xl rounded-tl-md p-3">صعوبة بسيطة في البلع، ومش باخد حاجة</div>
+      <div class="max-w-[85%] bg-white rounded-2xl rounded-tr-md p-3 border border-slate-100">
+        <p class="font-bold text-primary flex items-center gap-1"><i data-lucide="file-text" class="w-4 h-4"></i> روشتة إلكترونية</p>
+        <p class="text-xs text-slate-600 mt-2 leading-6">• أوجمنتين 1 جم — قرص كل 12 ساعة × 7 أيام<br>• بانادول إكسترا — عند اللزوم<br>• غرغرة بمية دافية وملح</p>
+        <button class="w-full mt-3 bg-primary text-white text-xs font-bold py-2.5 rounded-xl" data-go="rx-status">اطلب الروشتة دي</button>
+      </div>
+    </div>
+    <div class="absolute bottom-0 inset-x-0 bg-white border-t border-slate-100 p-3 flex items-center gap-2">
+      <button class="w-10 h-10 rounded-full bg-slate-100 grid place-items-center" data-toast="إرفاق صورة"><i data-lucide="paperclip" class="w-5 h-5 text-slate-500"></i></button>
+      <input class="flex-1 bg-slate-100 rounded-full px-4 py-2.5 text-sm outline-none" placeholder="اكتب رسالتك...">
+      <button class="w-10 h-10 rounded-full bg-primary grid place-items-center" data-toast="اتبعتت ✓"><i data-lucide="send" class="w-5 h-5 text-white"></i></button>
+    </div>
+  </section>
+
+  <!-- ===== 11. Offers ===== -->
+  <section class="screen" data-screen="offers" data-tabbar>
+    <header class="px-5 pt-3 pb-3"><h1 class="text-xl font-extrabold">العروض 🔥</h1></header>
+    <div class="px-5 space-y-3 pb-4">
+      <div class="rounded-3xl p-5 text-white bg-linear-to-br from-amber-500 to-orange-600 relative overflow-hidden">
+        <div class="absolute -left-4 -top-4 text-7xl opacity-30">🎁</div>
+        <p class="text-xs font-bold opacity-90">لفترة محدودة</p>
+        <p class="text-xl font-extrabold mt-1">اشتري 2 والتالت هدية</p>
+        <p class="text-xs opacity-90 mt-1">على كل الفيتامينات والمكملات</p>
+        <button class="mt-3 bg-white text-orange-600 text-xs font-bold px-4 py-2 rounded-full" data-go="meds">تسوق دلوقتي</button>
+      </div>
+      <div class="rounded-3xl p-5 bg-primary-soft relative overflow-hidden border border-primary/20">
+        <p class="text-xs font-bold text-primary">أول طلب ليك</p>
+        <p class="text-xl font-extrabold mt-1">خصم 15% بكود <span dir="ltr" class="bg-white px-2 rounded-lg text-primary">SHEFA15</span></p>
+        <button class="mt-3 bg-primary text-white text-xs font-bold px-4 py-2 rounded-full" data-toast="الكود اتنسخ ✓">انسخ الكود</button>
+      </div>
+      <h2 class="font-bold pt-2">خصومات النهارده</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="pressable bg-white rounded-2xl p-3 border border-slate-100 relative" data-go="product" data-set="pName=سنتروم متعدد الفيتامينات;pPrice=289 ج.م;pEmoji=🌿;pRx=no;pDesc=فيتامينات ومعادن يومية للكبار. قرص واحد يومياً.">
+          <span class="absolute top-2 left-2 bg-rose-500 text-white text-[10px] font-bold rounded-lg px-2 py-0.5">-25%</span>
+          <div class="h-24 rounded-xl bg-green-50 grid place-items-center text-4xl">🌿</div>
+          <p class="font-bold text-xs mt-2">سنتروم متعدد الفيتامينات</p>
+          <p class="text-sm"><b class="text-primary">289 ج.م</b> <s class="text-[11px] text-slate-400">385</s></p>
+        </div>
+        <div class="pressable bg-white rounded-2xl p-3 border border-slate-100 relative" data-go="product" data-set="pName=أوميجا 3;pPrice=210 ج.م;pEmoji=🐟;pRx=no;pDesc=زيت سمك لصحة القلب والمخ. كبسولة يومياً.">
+          <span class="absolute top-2 left-2 bg-rose-500 text-white text-[10px] font-bold rounded-lg px-2 py-0.5">-30%</span>
+          <div class="h-24 rounded-xl bg-blue-50 grid place-items-center text-4xl">🐟</div>
+          <p class="font-bold text-xs mt-2">أوميجا 3 — 1000 مجم</p>
+          <p class="text-sm"><b class="text-primary">210 ج.م</b> <s class="text-[11px] text-slate-400">300</s></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 12. Beauty ===== -->
+  <section class="screen" data-screen="beauty">
+    <header class="px-5 pt-3 pb-3 flex items-center gap-3">
+      <button data-back class="w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <h1 class="text-lg font-extrabold">كوزمتكس وعناية</h1>
+    </header>
+    <div class="px-5">
+      <div class="rounded-3xl p-5 bg-linear-to-br from-pink-100 to-rose-50 flex items-center justify-between">
+        <div><p class="text-xs font-bold text-pink-600">روتين الشتا</p><p class="text-lg font-extrabold mt-1">ترطيب كامل لبشرتك</p><p class="text-xs text-slate-600 mt-1">خصم 20% على المرطبات</p></div>
+        <span class="text-6xl">🧴</span>
+      </div>
+      <div class="grid grid-cols-4 gap-2 mt-4 text-center text-[11px] font-bold" data-choices>
+        <div class="chip selected rounded-2xl border border-slate-200 bg-white py-3">البشرة</div>
+        <div class="chip rounded-2xl border border-slate-200 bg-white py-3">الشعر</div>
+        <div class="chip rounded-2xl border border-slate-200 bg-white py-3">واقي شمس</div>
+        <div class="chip rounded-2xl border border-slate-200 bg-white py-3">الأطفال</div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mt-4 pb-6">
+        <div class="pressable bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=سيرافي مرطب;pPrice=545 ج.م;pEmoji=🧴;pRx=no;pDesc=كريم مرطب للبشرة الجافة جداً بالسيراميد وحمض الهيالورونيك. 340 جم.">
+          <div class="h-28 rounded-xl bg-sky-50 grid place-items-center text-5xl">🧴</div>
+          <p class="text-[10px] text-slate-400 font-bold mt-2">CeraVe</p><p class="font-bold text-xs">كريم مرطب 340 جم</p><p class="text-primary font-extrabold text-sm mt-1">545 ج.م</p>
+        </div>
+        <div class="pressable bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=لاروش بوزيه واقي شمس;pPrice=720 ج.م;pEmoji=☀️;pRx=no;pDesc=واقي شمس SPF50+ للبشرة الحساسة، خفيف ومش بيلمع.">
+          <div class="h-28 rounded-xl bg-amber-50 grid place-items-center text-5xl">☀️</div>
+          <p class="text-[10px] text-slate-400 font-bold mt-2">La Roche-Posay</p><p class="font-bold text-xs">واقي شمس SPF50+</p><p class="text-primary font-extrabold text-sm mt-1">720 ج.م</p>
+        </div>
+        <div class="pressable bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=بيوديرما غسول;pPrice=480 ج.م;pEmoji=🫧;pRx=no;pDesc=غسول ميسيلار لتنظيف البشرة وإزالة المكياج. 500 مل.">
+          <div class="h-28 rounded-xl bg-pink-50 grid place-items-center text-5xl">🫧</div>
+          <p class="text-[10px] text-slate-400 font-bold mt-2">Bioderma</p><p class="font-bold text-xs">ميسيلار 500 مل</p><p class="text-primary font-extrabold text-sm mt-1">480 ج.م</p>
+        </div>
+        <div class="pressable bg-white rounded-2xl p-3 border border-slate-100" data-go="product" data-set="pName=فيشي سيروم شعر;pPrice=890 ج.م;pEmoji=💆‍♀️;pRx=no;pDesc=سيروم ضد تساقط الشعر بالأمينكسيل. استخدام يومي.">
+          <div class="h-28 rounded-xl bg-violet-50 grid place-items-center text-5xl">💆‍♀️</div>
+          <p class="text-[10px] text-slate-400 font-bold mt-2">Vichy</p><p class="font-bold text-xs">سيروم ضد التساقط</p><p class="text-primary font-extrabold text-sm mt-1">890 ج.م</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 13. Cart + checkout ===== -->
+  <section class="screen" data-screen="cart" data-tabbar>
+    <header class="px-5 pt-3 pb-3"><h1 class="text-xl font-extrabold">السلة</h1></header>
+    <div class="px-5 pb-4">
+      <div class="bg-white rounded-2xl border border-slate-100 divide-y divide-slate-100">
+        <div class="p-3 flex items-center gap-3"><div class="w-12 h-12 rounded-xl bg-rose-50 grid place-items-center text-2xl">💉</div><div class="flex-1"><p class="text-sm font-bold">أوجمنتين 1 جم</p><p class="text-[11px] text-amber-700 font-bold">✓ روشتة مرفقة</p></div><p class="font-bold text-sm">164 ج.م</p></div>
+        <div class="p-3 flex items-center gap-3"><div class="w-12 h-12 rounded-xl bg-sky-50 grid place-items-center text-2xl">🤧</div><div class="flex-1"><p class="text-sm font-bold">كونجستال × 2</p><p class="text-[11px] text-slate-500">برد وزكام</p></div><p class="font-bold text-sm">56 ج.م</p></div>
+        <div class="p-3 flex items-center gap-3"><div class="w-12 h-12 rounded-xl bg-blue-50 grid place-items-center text-2xl">🧴</div><div class="flex-1"><p class="text-sm font-bold">أوترفين بخاخ</p><p class="text-[11px] text-slate-500">عبوة 10 مل</p></div><p class="font-bold text-sm">62 ج.م</p></div>
+      </div>
+
+      <h3 class="font-bold text-sm mt-5 mb-2">طريقة الدفع</h3>
+      <div class="space-y-2" data-choices>
+        <div class="choice selected border-2 border-slate-200 bg-white rounded-2xl p-3 flex items-center gap-3" data-set="payment=كاش عند الاستلام"><span class="dot w-4 h-4 rounded-full border-2 border-slate-300"></span><i data-lucide="banknote" class="w-5 h-5 text-green-600"></i><span class="text-sm font-bold">كاش عند الاستلام</span></div>
+        <div class="choice border-2 border-slate-200 bg-white rounded-2xl p-3 flex items-center gap-3" data-set="payment=كارت ****4521"><span class="dot w-4 h-4 rounded-full border-2 border-slate-300"></span><i data-lucide="credit-card" class="w-5 h-5 text-sky-600"></i><span class="text-sm font-bold">كارت بنكي</span></div>
+        <div class="choice border-2 border-slate-200 bg-white rounded-2xl p-3 flex items-center gap-3" data-set="payment=فودافون كاش"><span class="dot w-4 h-4 rounded-full border-2 border-slate-300"></span><i data-lucide="smartphone" class="w-5 h-5 text-rose-600"></i><span class="text-sm font-bold">فودافون كاش</span></div>
+      </div>
+
+      <div class="mt-4 flex gap-2">
+        <input class="flex-1 bg-white border border-slate-200 rounded-2xl px-4 py-3 text-sm outline-none" placeholder="كود خصم" value="SHEFA15" dir="ltr">
+        <button class="bg-slate-900 text-white text-sm font-bold px-5 rounded-2xl" data-toast="تم تطبيق خصم 15% ✓">تطبيق</button>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-100 p-4 mt-4 space-y-2 text-sm">
+        <div class="flex justify-between"><span class="text-slate-500">المنتجات</span><span>282 ج.م</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">خصم SHEFA15</span><span class="text-rose-500">-42 ج.م</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">التوصيل</span><span class="text-primary font-bold">مجاناً</span></div>
+        <div class="flex justify-between font-extrabold text-base pt-2 border-t border-slate-100"><span>الإجمالي</span><span>240 ج.م</span></div>
+      </div>
+      <button class="w-full mt-4 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="tracking" data-set="cartCount=0" data-toast="تم تأكيد طلبك 🎉">تأكيد الطلب · 240 ج.م</button>
+    </div>
+  </section>
+
+  <!-- ===== 14. Tracking ===== -->
+  <section class="screen" data-screen="tracking">
+    <header class="px-5 pt-3 pb-3 flex items-center gap-3">
+      <button data-go="home" class="w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <h1 class="text-lg font-extrabold">طلب #7731</h1>
+    </header>
+    <div class="px-5 pb-6">
+      <div class="h-40 rounded-3xl bg-linear-to-br from-sky-100 to-primary-soft relative overflow-hidden">
+        <svg viewBox="0 0 350 160" class="absolute inset-0 w-full h-full"><path d="M30 130 C 100 120, 120 60, 190 70 S 300 30, 320 30" stroke="#0e9f8e" stroke-width="4" fill="none" stroke-dasharray="8 6"/></svg>
+        <div class="absolute right-5 bottom-5 w-10 h-10 rounded-full bg-white grid place-items-center shadow"><i data-lucide="home" class="w-5 h-5 text-primary"></i></div>
+        <div class="absolute left-[46%] top-[34%] w-11 h-11 rounded-full bg-primary grid place-items-center shadow-lg pulse"><i data-lucide="bike" class="w-5 h-5 text-white"></i></div>
+        <div class="absolute left-5 top-4 w-10 h-10 rounded-full bg-white grid place-items-center shadow"><i data-lucide="cross" class="w-5 h-5 text-primary"></i></div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 mt-4 flex items-center justify-between">
+        <div><p class="text-xs text-slate-500">الوصول المتوقع</p><p class="text-2xl font-extrabold">8:55 م</p></div>
+        <div class="text-left"><p class="text-xs text-slate-500">الدفع</p><p class="text-sm font-bold" data-fill="payment"></p></div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 mt-3">
+        <div class="flex gap-3"><div class="flex flex-col items-center"><span class="w-6 h-6 rounded-full bg-primary grid place-items-center"><i data-lucide="check" class="w-3.5 h-3.5 text-white"></i></span><span class="w-0.5 h-8 bg-primary"></span></div><div><p class="text-sm font-bold">الطلب اتأكد</p><p class="text-[11px] text-slate-500">8:14 م</p></div></div>
+        <div class="flex gap-3"><div class="flex flex-col items-center"><span class="w-6 h-6 rounded-full bg-primary grid place-items-center"><i data-lucide="check" class="w-3.5 h-3.5 text-white"></i></span><span class="w-0.5 h-8 bg-primary"></span></div><div><p class="text-sm font-bold">الصيدلي جهّز الأدوية</p><p class="text-[11px] text-slate-500">8:22 م</p></div></div>
+        <div class="flex gap-3"><div class="flex flex-col items-center"><span class="w-6 h-6 rounded-full bg-primary pulse grid place-items-center"><i data-lucide="bike" class="w-3.5 h-3.5 text-white"></i></span><span class="w-0.5 h-8 bg-slate-200"></span></div><div><p class="text-sm font-bold text-primary">مع المندوب في الطريق</p><p class="text-[11px] text-slate-500">8:30 م</p></div></div>
+        <div class="flex gap-3"><div class="flex flex-col items-center"><span class="w-6 h-6 rounded-full bg-slate-200"></span></div><div><p class="text-sm font-bold text-slate-400">اتسلم</p></div></div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 mt-3 flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-slate-100 grid place-items-center text-xl">🧑</div>
+        <div class="flex-1"><p class="text-sm font-bold">محمود — المندوب</p><p class="text-[11px] text-slate-500">موتوسيكل · ٤٥٦ ط ب ع</p></div>
+        <button class="w-10 h-10 rounded-full bg-primary-soft grid place-items-center" data-toast="جاري الاتصال بالمندوب..."><i data-lucide="phone" class="w-5 h-5 text-primary"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 15. Profile ===== -->
+  <section class="screen" data-screen="profile" data-tabbar>
+    <div class="px-5 pt-3">
+      <div class="flex items-center gap-3">
+        <div class="w-16 h-16 rounded-full bg-primary-soft grid place-items-center text-3xl">🙂</div>
+        <div><h1 class="text-lg font-extrabold">أحمد محمود</h1><p class="text-xs text-slate-500" dir="ltr">+20 10 1234 5678</p></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 mt-5 text-center">
+        <div class="bg-white rounded-2xl p-3 border border-slate-100"><p class="text-lg font-extrabold text-primary">12</p><p class="text-[11px] text-slate-500">طلب</p></div>
+        <div class="bg-white rounded-2xl p-3 border border-slate-100"><p class="text-lg font-extrabold text-primary">5</p><p class="text-[11px] text-slate-500">روشتة</p></div>
+        <div class="bg-white rounded-2xl p-3 border border-slate-100"><p class="text-lg font-extrabold text-primary">340</p><p class="text-[11px] text-slate-500">نقطة</p></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-100 mt-4 divide-y divide-slate-100 text-sm font-semibold">
+        <div class="p-4 flex items-center gap-3" data-go="tracking"><i data-lucide="package" class="w-5 h-5 text-primary"></i><span class="flex-1">طلباتي</span><span class="text-[10px] bg-primary-soft text-primary font-bold rounded-full px-2 py-0.5">1 في الطريق</span><i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i></div>
+        <div class="p-4 flex items-center gap-3" data-go="rx-status"><i data-lucide="file-text" class="w-5 h-5 text-primary"></i><span class="flex-1">روشتاتي</span><i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i></div>
+        <div class="p-4 flex items-center gap-3" data-go="reminders"><i data-lucide="alarm-clock" class="w-5 h-5 text-primary"></i><span class="flex-1">تذكير مواعيد الدوا</span><i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i></div>
+        <div class="p-4 flex items-center gap-3" data-go="chat"><i data-lucide="stethoscope" class="w-5 h-5 text-primary"></i><span class="flex-1">استشاراتي</span><i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i></div>
+        <div class="p-4 flex items-center gap-3" data-toast="العناوين — قريباً"><i data-lucide="map-pin" class="w-5 h-5 text-primary"></i><span class="flex-1">العناوين</span><i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i></div>
+        <div class="p-4 flex items-center gap-3" data-toast="هنكلمك خلال دقائق"><i data-lucide="headphones" class="w-5 h-5 text-primary"></i><span class="flex-1">كلم الصيدلية</span><i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i></div>
+      </div>
+      <button class="w-full mt-4 mb-4 text-rose-500 font-bold py-3" data-go="splash">تسجيل الخروج</button>
+    </div>
+  </section>
+
+  <!-- ===== 16. Reminders ===== -->
+  <section class="screen" data-screen="reminders">
+    <header class="px-5 pt-3 pb-3 flex items-center gap-3">
+      <button data-back class="w-10 h-10 rounded-full bg-white border border-slate-200 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <h1 class="text-lg font-extrabold flex-1">مواعيد الدوا</h1>
+      <button class="w-10 h-10 rounded-full bg-primary grid place-items-center" data-sheet="add-reminder"><i data-lucide="plus" class="w-5 h-5 text-white"></i></button>
+    </header>
+    <div class="px-5 pb-6">
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 text-center text-xs font-bold" data-choices>
+        <div class="chip shrink-0 w-12 py-2 rounded-2xl border border-slate-200 bg-white">سبت<br><span class="text-base">29</span></div>
+        <div class="chip shrink-0 w-12 py-2 rounded-2xl border border-slate-200 bg-white">أحد<br><span class="text-base">30</span></div>
+        <div class="chip selected shrink-0 w-12 py-2 rounded-2xl border border-slate-200 bg-white">اتنين<br><span class="text-base">1</span></div>
+        <div class="chip shrink-0 w-12 py-2 rounded-2xl border border-slate-200 bg-white">تلات<br><span class="text-base">2</span></div>
+        <div class="chip shrink-0 w-12 py-2 rounded-2xl border border-slate-200 bg-white">أربع<br><span class="text-base">3</span></div>
+        <div class="chip shrink-0 w-12 py-2 rounded-2xl border border-slate-200 bg-white">خميس<br><span class="text-base">4</span></div>
+      </div>
+      <div class="space-y-3 mt-1">
+        <div class="bg-white rounded-2xl p-4 border border-slate-100 flex items-center gap-3 opacity-60">
+          <div class="w-11 h-11 rounded-xl bg-green-100 grid place-items-center"><i data-lucide="check" class="w-5 h-5 text-green-600"></i></div>
+          <div class="flex-1"><p class="text-sm font-bold line-through">جلوكوفاج 500</p><p class="text-xs text-slate-500">9:00 ص · قرص بعد الفطار</p></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-100 flex items-center gap-3 opacity-60">
+          <div class="w-11 h-11 rounded-xl bg-green-100 grid place-items-center"><i data-lucide="check" class="w-5 h-5 text-green-600"></i></div>
+          <div class="flex-1"><p class="text-sm font-bold line-through">أوجمنتين 1 جم</p><p class="text-xs text-slate-500">9:00 ص · قرص</p></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border-2 border-primary flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-primary-soft grid place-items-center"><i data-lucide="pill" class="w-5 h-5 text-primary"></i></div>
+          <div class="flex-1"><p class="text-sm font-bold">أوجمنتين 1 جم</p><p class="text-xs text-slate-500">9:00 م · قرص بعد العشا</p></div>
+          <input type="checkbox" class="switch" checked>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-100 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-primary-soft grid place-items-center"><i data-lucide="pill" class="w-5 h-5 text-primary"></i></div>
+          <div class="flex-1"><p class="text-sm font-bold">جلوكوفاج 500</p><p class="text-xs text-slate-500">9:00 م · قرص بعد العشا</p></div>
+          <input type="checkbox" class="switch" checked>
+        </div>
+      </div>
+      <div class="mt-4 rounded-2xl p-4 bg-amber-50 border border-amber-200 flex items-center gap-3">
+        <i data-lucide="refresh-cw" class="w-5 h-5 text-amber-600"></i>
+        <p class="text-xs text-amber-900 font-semibold flex-1">جلوكوفاج هيخلص بعد 5 أيام</p>
+        <button class="bg-amber-500 text-white text-xs font-bold px-3 py-2 rounded-xl" data-set="cartCount=4" data-toast="اتضاف للسلة ✓">جدد الطلب</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Tab bar ===== -->
+  <nav class="tabbar">
+    <button data-tab="home"><i data-lucide="home"></i>الرئيسية</button>
+    <button data-tab="offers"><i data-lucide="badge-percent"></i>العروض</button>
+    <button data-tab="cart" class="relative"><i data-lucide="shopping-bag"></i>السلة<span class="absolute top-0 left-1/2 -translate-x-4 bg-rose-500 text-white text-[9px] font-bold rounded-full min-w-[16px] h-4 grid place-items-center" data-fill="cartCount">3</span></button>
+    <button data-tab="profile"><i data-lucide="user"></i>حسابي</button>
+  </nav>
+
+  <!-- ===== Sheets ===== -->
+  <div class="sheet" id="rx-source">
+    <h3 class="font-bold mb-4">إضافة روشتة</h3>
+    <div class="grid grid-cols-2 gap-3">
+      <button class="bg-primary-soft rounded-2xl py-6 font-bold text-sm text-primary" data-close data-toast="تم التصوير ✓"><i data-lucide="camera" class="w-7 h-7 mx-auto mb-2"></i>صوّر الروشتة</button>
+      <button class="bg-slate-100 rounded-2xl py-6 font-bold text-sm" data-close data-toast="تم اختيار الصورة ✓"><i data-lucide="image" class="w-7 h-7 mx-auto mb-2"></i>من المعرض</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="consult">
+    <h3 class="font-bold">استشارة مع <span data-fill="doctor"></span></h3>
+    <p class="text-xs text-slate-500 mt-1 mb-4">اختار نوع الاستشارة</p>
+    <div class="space-y-2" data-choices>
+      <div class="choice selected border-2 border-slate-200 rounded-2xl p-4 flex items-center gap-3"><span class="dot w-4 h-4 rounded-full border-2 border-slate-300"></span><i data-lucide="message-circle" class="w-5 h-5 text-primary"></i><div class="flex-1"><p class="text-sm font-bold">شات</p><p class="text-[11px] text-slate-500">رد خلال 5 دقائق</p></div></div>
+      <div class="choice border-2 border-slate-200 rounded-2xl p-4 flex items-center gap-3"><span class="dot w-4 h-4 rounded-full border-2 border-slate-300"></span><i data-lucide="video" class="w-5 h-5 text-primary"></i><div class="flex-1"><p class="text-sm font-bold">مكالمة فيديو</p><p class="text-[11px] text-slate-500">15 دقيقة</p></div></div>
+    </div>
+    <button class="w-full mt-5 bg-primary text-white font-bold py-4 rounded-2xl" data-go="chat">ادفع وابدأ الاستشارة</button>
+  </div>
+
+  <div class="sheet" id="add-reminder">
+    <h3 class="font-bold mb-4">تذكير جديد</h3>
+    <input class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm" placeholder="اسم الدوا" value="فيتامين د 50000">
+    <div class="grid grid-cols-3 gap-2 mt-3 text-xs font-bold text-center" data-choices>
+      <div class="chip selected border border-slate-200 rounded-xl py-3">مرة يومياً</div>
+      <div class="chip border border-slate-200 rounded-xl py-3">مرتين</div>
+      <div class="chip border border-slate-200 rounded-xl py-3">أسبوعياً</div>
+    </div>
+    <button class="w-full mt-5 bg-primary text-white font-bold py-4 rounded-2xl" data-close data-toast="تم إضافة التذكير ⏰">حفظ</button>
+  </div>
+</div>
+
+<script src="proto.js"></script>
+</body>
+</html>
