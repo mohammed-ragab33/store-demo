@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>مطعم الهنا — نموذج أولي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13/dist/index.global.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style type="text/tailwindcss">
+    @theme { --color-primary: var(--primary); --color-primary-soft: var(--primary-soft); }
+  </style>
+  <link rel="stylesheet" href="proto.css">
+  <style>
+    :root { --bg: #fffaf5; }
+    .choice.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .choice.selected .dot { border-color: var(--primary); background: var(--primary); box-shadow: inset 0 0 0 3px #fff; }
+    .choice.selected .box { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .star.on { color: #f59e0b; fill: #f59e0b; }
+    .img-cover { object-fit: cover; width: 100%; height: 100%; }
+    @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(234,88,12,.45); } 100% { box-shadow: 0 0 0 18px rgba(234,88,12,0); } }
+    .pulse { animation: pulseRing 1.6s infinite; }
+    @keyframes steam { 0%,100% { transform: translateY(0); opacity: .9; } 50% { transform: translateY(-6px); opacity: .5; } }
+    .steam { animation: steam 1.8s infinite; }
+  </style>
+  <script>
+    // ===== Menu data (rendered into [data-list] containers) =====
+    const MENU = {
+      grill: [
+        { n: 'مشويات مشكلة', d: 'كباب وكفتة وشيش طاووق وريش، مع عيش وسلطات وطحينة', p: 420, img: 'mixed-grill', tag: 'الأكثر طلباً', r: 4.9 },
+        { n: 'كباب حلة', d: 'كباب ضاني على الفحم مع بطاطس وطماطم مشوية', p: 310, img: 'kebab', r: 4.8 },
+        { n: 'شيش طاووق', d: 'صدور فراخ متبلة بالزبادي والليمون على الفحم', p: 185, img: 'tawook', r: 4.7 },
+        { n: 'كفتة داوود باشا', d: 'كرات كفتة في صوص طماطم مع جرجير', p: 160, img: 'kofta', r: 4.6 },
+        { n: 'ستيك بالبطاطس', d: 'ستيك بقري مشوي مع بطاطس محمرة وصوص مشروم', p: 380, img: 'steak', tag: 'جديد', r: 4.8 },
+        { n: 'ريش باربكيو', d: 'ريش مدخنة بصوص الباربكيو الخاص بالهنا', p: 345, img: 'ribs', r: 4.7 }
+      ],
+      chicken: [
+        { n: 'فراخ كرسبي', d: '6 قطع مقرمشة مع بطاطس وكول سلو وصوص', p: 175, img: 'crispy', tag: 'الأكثر طلباً', r: 4.8 },
+        { n: 'اسكالوب بانيه', d: 'صدور فراخ بانيه بالجبنة مع خضار سوتيه', p: 165, img: 'escalope', r: 4.6 },
+        { n: 'برجر فراخ الهنا', d: 'فراخ مقرمشة وكول سلو وصوص سبايسي', p: 120, img: 'burger', r: 4.7 },
+        { n: 'طبق عربي', d: 'شاورما فراخ بالعيش السوري مع ثومية وفلافل', p: 140, img: 'arabi', r: 4.7 }
+      ],
+      plates: [
+        { n: 'رز بالخلطة', d: 'رز بسمتي بالمكسرات والزبيب والبهارات', p: 70, img: 'rice', r: 4.6 },
+        { n: 'طاجن فراخ بالخضار', d: 'فراخ بالبصل والطماطم والبطاطس في الفرن', p: 150, img: 'tagine', r: 4.7 },
+        { n: 'طاجن جمبري', d: 'جمبري بالصلصة الحارة مع رز أبيض', p: 260, img: 'shrimp', tag: 'جديد', r: 4.8 },
+        { n: 'مكرونة أرابياتا', d: 'مكرونة بيني بصوص الطماطم الحار والريحان', p: 95, img: 'pasta', r: 4.5 }
+      ],
+      starters: [
+        { n: 'سمبوسك', d: '6 قطع لحمة وجبنة مع صوص', p: 65, img: 'sambousek', r: 4.6 },
+        { n: 'سلطة الهنا', d: 'خضار طازة وحمص وزيتون وصوص الليمون', p: 60, img: 'salad', r: 4.5 }
+      ],
+      desserts: [
+        { n: 'تورتة شوكولاتة', d: 'قطعة شوكولاتة غنية بالكريمة', p: 75, img: 'cake', r: 4.8 },
+        { n: 'كوباية أوريو', d: 'كريمة وبسكويت أوريو وصوص شوكولاتة', p: 65, img: 'oreo', r: 4.7 },
+        { n: 'مهلبية بالفراولة', d: 'مهلبية باردة بالفراولة الطازة', p: 45, img: 'pudding', r: 4.6 },
+        { n: 'تيراميسو', d: 'بالقهوة والماسكربوني', p: 80, img: 'tiramisu', r: 4.7 }
+      ],
+      drinks: [
+        { n: 'موهيتو فراولة', d: 'فراولة ونعناع وليمون وصودا', p: 55, img: 'mojito', r: 4.8 },
+        { n: 'عصير برتقال فريش', d: 'برتقال معصور طازة', p: 40, img: 'orange', r: 4.6 },
+        { n: 'قهوة لاتيه', d: 'إسبريسو مع لبن مبخر', p: 45, img: 'coffee', r: 4.5 }
+      ]
+    };
+    const ALL = Object.values(MENU).flat();
+
+    window.PROTO = {
+      name: 'مطعم الهنا',
+      primary: '#ea580c',
+      primarySoft: '#ffedd5',
+      state: { cartCount: '3', item: 0, qty: 1, guests: '4 أفراد', day: 'الجمعة 5 ديسمبر', time: '8:30 م', area: 'جوه المطعم', mode: 'توصيل' },
+      onScreen(name, s) {
+        if (name === 'item') {
+          const it = ALL[s.item] || ALL[0];
+          document.getElementById('item-img').src = 'assets/' + it.img + '.jpg';
+          document.getElementById('item-name').textContent = it.n;
+          document.getElementById('item-desc').textContent = it.d;
+          document.getElementById('item-rate').textContent = it.r;
+          s.qty = 1; updatePrice();
+        }
+      }
+    };
+
+    function price(n) { return n + ' ج.م'; }
+    function updatePrice() {
+      const s = PROTO.state, it = ALL[s.item] || ALL[0];
+      const extra = [...document.querySelectorAll('#item-extras .choice.selected')].reduce((a, e) => a + (+e.dataset.extra || 0), 0);
+      const size = +(document.querySelector('#item-size .choice.selected')?.dataset.mult || 1);
+      document.getElementById('item-qty').textContent = s.qty;
+      document.getElementById('item-total').textContent = price(Math.round(it.p * size + extra) * s.qty);
+      document.getElementById('item-price').textContent = price(it.p);
+    }
+
+    function card(it) {
+      const i = ALL.indexOf(it);
+      return `<div class="pressable flex gap-3 bg-white rounded-2xl p-2.5 border border-orange-100" data-go="item" data-set="item=${i}">
+        <div class="w-24 h-24 rounded-xl overflow-hidden shrink-0 relative"><img src="assets/${it.img}.jpg" class="img-cover" alt="">
+          ${it.tag ? `<span class="absolute top-1 right-1 bg-primary text-white text-[9px] font-bold rounded-md px-1.5 py-0.5">${it.tag}</span>` : ''}</div>
+        <div class="flex-1 min-w-0 py-1 flex flex-col">
+          <p class="font-bold text-sm">${it.n}</p>
+          <p class="text-[11px] text-slate-500 leading-5 line-clamp-2">${it.d}</p>
+          <div class="mt-auto flex items-center justify-between">
+            <p class="font-extrabold text-primary">${price(it.p)}</p>
+            <span class="w-8 h-8 rounded-xl bg-primary text-white grid place-items-center" data-add><i data-lucide="plus" class="w-4 h-4"></i></span>
+          </div>
+        </div>
+      </div>`;
+    }
+    function tile(it) {
+      const i = ALL.indexOf(it);
+      return `<div class="pressable shrink-0 w-40 bg-white rounded-2xl overflow-hidden border border-orange-100" data-go="item" data-set="item=${i}">
+        <div class="h-28"><img src="assets/${it.img}.jpg" class="img-cover" alt=""></div>
+        <div class="p-2.5"><p class="font-bold text-xs">${it.n}</p>
+          <div class="flex items-center justify-between mt-1"><p class="text-primary font-extrabold text-sm">${price(it.p)}</p><span class="text-[10px] text-slate-500">★ ${it.r}</span></div></div>
+      </div>`;
+    }
+
+    function renderLists() {
+      document.querySelectorAll('[data-list]').forEach(el => {
+        const [key, kind] = el.dataset.list.split(':');
+        const items = key === 'popular' ? ALL.filter(x => x.tag) : MENU[key];
+        el.innerHTML = items.map(kind === 'tile' ? tile : card).join('');
+      });
+    }
+
+    document.addEventListener('click', e => {
+      // single choice groups
+      const c = e.target.closest('[data-choices] > *');
+      if (c) [...c.parentElement.children].forEach(x => x.classList.toggle('selected', x === c));
+      // multi choice (extras)
+      const m = e.target.closest('[data-multi] > *');
+      if (m) m.classList.toggle('selected');
+      if ((c || m) && document.querySelector('.screen.active')?.dataset.screen === 'item') updatePrice();
+      // quick add from list
+      if (e.target.closest('[data-add]')) {
+        e.stopPropagation(); e.preventDefault();
+        PROTO.state.cartCount = String(+PROTO.state.cartCount + 1); proto.refresh(); proto.toast('اتضاف للسلة ✓');
+      }
+      // qty on item screen
+      const q = e.target.closest('[data-qty]');
+      if (q) { PROTO.state.qty = Math.max(1, PROTO.state.qty + (+q.dataset.qty)); updatePrice(); }
+      if (e.target.closest('[data-add-item]')) {
+        PROTO.state.cartCount = String(+PROTO.state.cartCount + PROTO.state.qty); proto.refresh();
+      }
+      // rating stars
+      const st = e.target.closest('[data-star]');
+      if (st) document.querySelectorAll('[data-star]').forEach(x => x.querySelector('svg')?.classList.toggle('on', +x.dataset.star <= +st.dataset.star));
+    }, true);
+  </script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== Splash ===== -->
+  <section class="screen" data-screen="splash" style="padding-top:0">
+    <div class="h-full relative">
+      <img src="assets/spread.jpg" class="img-cover absolute inset-0" alt="">
+      <div class="absolute inset-0 bg-linear-to-t from-black via-black/60 to-transparent"></div>
+      <div class="absolute inset-x-0 bottom-0 p-7 text-white">
+        <div class="w-16 h-16 rounded-2xl bg-primary grid place-items-center shadow-lg"><i data-lucide="chef-hat" class="w-9 h-9"></i></div>
+        <h1 class="text-4xl font-black mt-5">مطعم الهنا</h1>
+        <p class="text-white/80 mt-2 leading-7">أكل بيتي ومشويات على الفحم<br>يوصلك سخن في 40 دقيقة</p>
+        <button class="w-full mt-7 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="login">اطلب دلوقتي</button>
+        <button class="w-full mt-2 text-white/80 font-bold py-3" data-go="home">اتفرج على المنيو الأول</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Login ===== -->
+  <section class="screen" data-screen="login">
+    <div class="px-6 pt-6">
+      <button data-back class="w-10 h-10 rounded-full bg-white border border-orange-100 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <h1 class="text-2xl font-extrabold mt-8">أهلاً بيك في الهنا 🍽️</h1>
+      <p class="text-slate-500 mt-2">اكتب رقم موبايلك وهنبعتلك كود تأكيد</p>
+      <div class="flex gap-2 mt-8" dir="ltr">
+        <div class="bg-white border border-orange-100 rounded-2xl px-4 py-4 font-bold text-sm">🇪🇬 +20</div>
+        <input class="flex-1 bg-white border-2 border-primary rounded-2xl px-4 py-4 font-bold tracking-widest outline-none" value="11 2345 6789" inputmode="tel">
+      </div>
+      <button class="w-full mt-8 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="otp">إرسال الكود</button>
+    </div>
+  </section>
+
+  <!-- ===== OTP ===== -->
+  <section class="screen" data-screen="otp">
+    <div class="px-6 pt-6">
+      <button data-back class="w-10 h-10 rounded-full bg-white border border-orange-100 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <h1 class="text-2xl font-extrabold mt-8">كود التأكيد</h1>
+      <p class="text-slate-500 mt-2">على رقم <span dir="ltr" class="font-bold text-slate-700">+20 11 2345 6789</span></p>
+      <div class="flex justify-center gap-3 mt-8" dir="ltr">
+        <div class="w-14 h-16 rounded-2xl bg-white border-2 border-primary grid place-items-center text-2xl font-extrabold">7</div>
+        <div class="w-14 h-16 rounded-2xl bg-white border-2 border-primary grid place-items-center text-2xl font-extrabold">3</div>
+        <div class="w-14 h-16 rounded-2xl bg-white border-2 border-primary grid place-items-center text-2xl font-extrabold">9</div>
+        <div class="w-14 h-16 rounded-2xl bg-white border-2 border-primary grid place-items-center text-2xl font-extrabold">1</div>
+      </div>
+      <button class="w-full mt-10 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="home" data-toast="أهلاً بيك 🧡 معاك 250 نقطة هدية">تأكيد</button>
+    </div>
+  </section>
+
+  <!-- ===== Home ===== -->
+  <section class="screen" data-screen="home" data-tabbar>
+    <header class="px-5 pt-3 pb-3 flex items-center justify-between">
+      <div>
+        <p class="text-xs text-slate-500">صباح الفل يا أحمد 👋</p>
+        <p class="font-bold text-sm flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-primary"></i> مدينة نصر، عباس العقاد <i data-lucide="chevron-down" class="w-3 h-3"></i></p>
+      </div>
+      <button class="h-10 px-3 rounded-full bg-primary-soft text-primary font-bold text-xs flex items-center gap-1" data-go="loyalty"><i data-lucide="crown" class="w-4 h-4"></i> 1,250</button>
+    </header>
+    <div class="px-5">
+      <div class="grid grid-cols-3 gap-2 bg-white rounded-2xl p-1.5 border border-orange-100 text-xs font-bold text-center" data-choices>
+        <div class="chip selected rounded-xl py-2.5 flex items-center justify-center gap-1" data-set="mode=توصيل"><i data-lucide="bike" class="w-4 h-4"></i> توصيل</div>
+        <div class="chip rounded-xl py-2.5 flex items-center justify-center gap-1" data-set="mode=استلام" data-toast="استلم من الفرع بعد 20 دقيقة"><i data-lucide="shopping-bag" class="w-4 h-4"></i> استلام</div>
+        <div class="chip rounded-xl py-2.5 flex items-center justify-center gap-1" data-go="reserve"><i data-lucide="armchair" class="w-4 h-4"></i> احجز</div>
+      </div>
+
+      <div class="mt-4 rounded-3xl overflow-hidden relative h-44 pressable" data-go="offers">
+        <img src="assets/mixed-grill.jpg" class="img-cover" alt="">
+        <div class="absolute inset-0 bg-linear-to-l from-black/85 via-black/40 to-transparent"></div>
+        <div class="absolute inset-y-0 right-0 p-5 text-white flex flex-col justify-center">
+          <span class="self-start bg-primary text-[10px] font-bold px-2 py-1 rounded-lg">عرض العيلة</span>
+          <p class="text-2xl font-black mt-2 leading-9">مشويات لـ 4 أفراد<br><span class="text-primary-soft">بـ 699 ج.م بس</span></p>
+          <p class="text-[11px] opacity-80 mt-1">بدل 920 ج.م · لحد الخميس</p>
+        </div>
+      </div>
+
+      <h2 class="font-bold mt-6 mb-3">الأقسام</h2>
+      <div class="flex gap-3 overflow-x-auto no-scrollbar -mx-5 px-5 text-center text-[11px] font-bold">
+        <div class="pressable shrink-0 w-20" data-go="menu"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/kebab.jpg" class="img-cover" alt=""></div><p class="mt-1.5">مشويات</p></div>
+        <div class="pressable shrink-0 w-20" data-go="menu"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/crispy.jpg" class="img-cover" alt=""></div><p class="mt-1.5">فراخ</p></div>
+        <div class="pressable shrink-0 w-20" data-go="menu"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/tagine.jpg" class="img-cover" alt=""></div><p class="mt-1.5">طواجن</p></div>
+        <div class="pressable shrink-0 w-20" data-go="menu"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/sambousek.jpg" class="img-cover" alt=""></div><p class="mt-1.5">مقبلات</p></div>
+        <div class="pressable shrink-0 w-20" data-go="menu"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/cake.jpg" class="img-cover" alt=""></div><p class="mt-1.5">حلويات</p></div>
+        <div class="pressable shrink-0 w-20" data-go="menu"><div class="h-20 rounded-2xl overflow-hidden"><img src="assets/mojito.jpg" class="img-cover" alt=""></div><p class="mt-1.5">مشروبات</p></div>
+      </div>
+
+      <div class="flex items-center justify-between mt-6 mb-3"><h2 class="font-bold">الأكثر طلباً 🔥</h2><span class="text-xs text-primary font-bold" data-go="menu">المنيو كله</span></div>
+      <div class="flex gap-3 overflow-x-auto no-scrollbar -mx-5 px-5" data-list="popular:tile"></div>
+
+      <div class="mt-6 mb-4 rounded-3xl overflow-hidden relative h-32 pressable" data-go="reserve">
+        <img src="assets/interior.jpg" class="img-cover" alt="">
+        <div class="absolute inset-0 bg-black/55"></div>
+        <div class="absolute inset-0 p-5 text-white flex items-center justify-between">
+          <div><p class="font-extrabold text-lg">احجز ترابيزتك</p><p class="text-xs opacity-80">عشا مع العيلة أو عيد ميلاد</p></div>
+          <span class="w-11 h-11 rounded-full bg-primary grid place-items-center"><i data-lucide="calendar-check" class="w-5 h-5"></i></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Menu ===== -->
+  <section class="screen" data-screen="menu" data-tabbar>
+    <header class="px-5 pt-3 pb-2">
+      <h1 class="text-xl font-extrabold">المنيو</h1>
+      <div class="flex items-center gap-2 bg-white border border-orange-100 rounded-2xl px-4 py-3 mt-3"><i data-lucide="search" class="w-4 h-4 text-slate-400"></i><input class="flex-1 text-sm outline-none bg-transparent" placeholder="عايز تاكل إيه النهارده؟"></div>
+    </header>
+    <div class="flex gap-2 overflow-x-auto no-scrollbar px-5 py-2 text-xs font-bold sticky top-0 bg-[var(--bg)] z-10" data-choices>
+      <a href="#m-grill" onclick="event.preventDefault();document.getElementById('m-grill').scrollIntoView({behavior:'smooth'})" class="chip selected shrink-0 border border-orange-100 bg-white rounded-full px-4 py-2">مشويات</a>
+      <a onclick="document.getElementById('m-chicken').scrollIntoView({behavior:'smooth'})" class="chip shrink-0 border border-orange-100 bg-white rounded-full px-4 py-2">فراخ وساندوتشات</a>
+      <a onclick="document.getElementById('m-plates').scrollIntoView({behavior:'smooth'})" class="chip shrink-0 border border-orange-100 bg-white rounded-full px-4 py-2">طواجن وأطباق</a>
+      <a onclick="document.getElementById('m-starters').scrollIntoView({behavior:'smooth'})" class="chip shrink-0 border border-orange-100 bg-white rounded-full px-4 py-2">مقبلات</a>
+      <a onclick="document.getElementById('m-desserts').scrollIntoView({behavior:'smooth'})" class="chip shrink-0 border border-orange-100 bg-white rounded-full px-4 py-2">حلويات</a>
+      <a onclick="document.getElementById('m-drinks').scrollIntoView({behavior:'smooth'})" class="chip shrink-0 border border-orange-100 bg-white rounded-full px-4 py-2">مشروبات</a>
+    </div>
+    <div class="px-5 pb-4">
+      <h2 id="m-grill" class="font-extrabold mt-3 mb-3 scroll-mt-14">🔥 مشويات على الفحم</h2><div class="space-y-3" data-list="grill"></div>
+      <h2 id="m-chicken" class="font-extrabold mt-6 mb-3 scroll-mt-14">🍗 فراخ وساندوتشات</h2><div class="space-y-3" data-list="chicken"></div>
+      <h2 id="m-plates" class="font-extrabold mt-6 mb-3 scroll-mt-14">🥘 طواجن وأطباق</h2><div class="space-y-3" data-list="plates"></div>
+      <h2 id="m-starters" class="font-extrabold mt-6 mb-3 scroll-mt-14">🥗 مقبلات</h2><div class="space-y-3" data-list="starters"></div>
+      <h2 id="m-desserts" class="font-extrabold mt-6 mb-3 scroll-mt-14">🍰 حلويات</h2><div class="space-y-3" data-list="desserts"></div>
+      <h2 id="m-drinks" class="font-extrabold mt-6 mb-3 scroll-mt-14">🥤 مشروبات</h2><div class="space-y-3" data-list="drinks"></div>
+    </div>
+  </section>
+
+  <!-- ===== Item ===== -->
+  <section class="screen" data-screen="item" style="padding-top:0">
+    <div class="h-72 relative">
+      <img id="item-img" src="assets/mixed-grill.jpg" class="img-cover" alt="">
+      <div class="absolute inset-x-0 top-0 h-24 bg-linear-to-b from-black/40 to-transparent"></div>
+      <button data-back class="absolute top-12 right-5 w-10 h-10 rounded-full bg-white grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <button class="absolute top-12 left-5 w-10 h-10 rounded-full bg-white grid place-items-center" data-toast="اتضاف للمفضلة 🧡"><i data-lucide="heart" class="w-5 h-5"></i></button>
+    </div>
+    <div class="p-5 -mt-6 bg-[var(--bg)] rounded-t-3xl relative pb-6">
+      <div class="flex items-start justify-between gap-3">
+        <h1 id="item-name" class="text-2xl font-extrabold">مشويات مشكلة</h1>
+        <p id="item-price" class="text-lg font-extrabold text-primary whitespace-nowrap"></p>
+      </div>
+      <p class="text-xs text-slate-500 mt-1 flex items-center gap-3"><span>★ <b id="item-rate" class="text-slate-700">4.9</b> (820 تقييم)</span><span>⏱ 25-35 دقيقة</span></p>
+      <p id="item-desc" class="text-sm text-slate-600 mt-3 leading-7"></p>
+
+      <h3 class="font-bold text-sm mt-5 mb-2">الحجم</h3>
+      <div id="item-size" class="grid grid-cols-3 gap-2 text-center" data-choices>
+        <div class="choice selected border-2 border-orange-100 bg-white rounded-2xl py-3" data-mult="1"><p class="text-sm font-bold">عادي</p><p class="text-[10px] text-slate-500">فرد</p></div>
+        <div class="choice border-2 border-orange-100 bg-white rounded-2xl py-3" data-mult="1.8"><p class="text-sm font-bold">وسط</p><p class="text-[10px] text-slate-500">2 أفراد</p></div>
+        <div class="choice border-2 border-orange-100 bg-white rounded-2xl py-3" data-mult="3.2"><p class="text-sm font-bold">عيلة</p><p class="text-[10px] text-slate-500">4 أفراد</p></div>
+      </div>
+
+      <h3 class="font-bold text-sm mt-5 mb-2">إضافات</h3>
+      <div id="item-extras" class="space-y-2" data-multi>
+        <div class="choice border-2 border-orange-100 bg-white rounded-2xl p-3 flex items-center gap-3" data-extra="25"><span class="box w-5 h-5 rounded-md border-2 border-slate-300 grid place-items-center text-[11px]">✓</span><span class="flex-1 text-sm font-semibold">رز بالخلطة</span><span class="text-xs text-slate-500">+25 ج.م</span></div>
+        <div class="choice border-2 border-orange-100 bg-white rounded-2xl p-3 flex items-center gap-3" data-extra="20"><span class="box w-5 h-5 rounded-md border-2 border-slate-300 grid place-items-center text-[11px]">✓</span><span class="flex-1 text-sm font-semibold">بطاطس محمرة</span><span class="text-xs text-slate-500">+20 ج.م</span></div>
+        <div class="choice border-2 border-orange-100 bg-white rounded-2xl p-3 flex items-center gap-3" data-extra="15"><span class="box w-5 h-5 rounded-md border-2 border-slate-300 grid place-items-center text-[11px]">✓</span><span class="flex-1 text-sm font-semibold">طحينة وبابا غنوج</span><span class="text-xs text-slate-500">+15 ج.م</span></div>
+      </div>
+
+      <h3 class="font-bold text-sm mt-5 mb-2">ملاحظات للمطبخ</h3>
+      <textarea class="w-full bg-white border border-orange-100 rounded-2xl p-3 text-sm h-16 outline-none" placeholder="مثلاً: من غير بصل، الكباب استوا زيادة"></textarea>
+    </div>
+    <div class="sticky bottom-0 bg-white border-t border-orange-100 p-4 flex items-center gap-3 z-20">
+      <div class="flex items-center gap-4 bg-orange-50 rounded-2xl px-4 py-3 font-bold"><span data-qty="-1">−</span><span id="item-qty">1</span><span data-qty="1">+</span></div>
+      <button class="flex-1 bg-primary text-white font-bold py-3.5 rounded-2xl pressable flex items-center justify-between px-5" data-add-item data-toast="اتضاف للسلة ✓" data-back><span>أضف للسلة</span><span id="item-total"></span></button>
+    </div>
+  </section>
+
+  <!-- ===== Cart ===== -->
+  <section class="screen" data-screen="cart" data-tabbar>
+    <header class="px-5 pt-3 pb-3 flex items-center justify-between"><h1 class="text-xl font-extrabold">السلة</h1><span class="text-xs text-slate-500" data-fill="mode"></span></header>
+    <div class="px-5 pb-4">
+      <div class="space-y-3">
+        <div class="flex gap-3 bg-white rounded-2xl p-2.5 border border-orange-100">
+          <img src="assets/mixed-grill.jpg" class="w-20 h-20 rounded-xl object-cover" alt="">
+          <div class="flex-1 py-1"><p class="font-bold text-sm">مشويات مشكلة</p><p class="text-[11px] text-slate-500">عيلة · + رز بالخلطة</p><div class="flex items-center justify-between mt-2"><p class="font-extrabold text-primary text-sm">1,369 ج.م</p><div class="flex items-center gap-3 text-sm font-bold bg-orange-50 rounded-lg px-2"><span>−</span>1<span>+</span></div></div></div>
+        </div>
+        <div class="flex gap-3 bg-white rounded-2xl p-2.5 border border-orange-100">
+          <img src="assets/crispy.jpg" class="w-20 h-20 rounded-xl object-cover" alt="">
+          <div class="flex-1 py-1"><p class="font-bold text-sm">فراخ كرسبي</p><p class="text-[11px] text-slate-500">عادي</p><div class="flex items-center justify-between mt-2"><p class="font-extrabold text-primary text-sm">175 ج.م</p><div class="flex items-center gap-3 text-sm font-bold bg-orange-50 rounded-lg px-2"><span>−</span>1<span>+</span></div></div></div>
+        </div>
+        <div class="flex gap-3 bg-white rounded-2xl p-2.5 border border-orange-100">
+          <img src="assets/mojito.jpg" class="w-20 h-20 rounded-xl object-cover" alt="">
+          <div class="flex-1 py-1"><p class="font-bold text-sm">موهيتو فراولة</p><p class="text-[11px] text-slate-500">× 4</p><div class="flex items-center justify-between mt-2"><p class="font-extrabold text-primary text-sm">220 ج.م</p><div class="flex items-center gap-3 text-sm font-bold bg-orange-50 rounded-lg px-2"><span>−</span>4<span>+</span></div></div></div>
+        </div>
+      </div>
+
+      <h3 class="font-bold text-sm mt-5 mb-2">تحب تضيف؟</h3>
+      <div class="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5">
+        <div class="shrink-0 flex items-center gap-2 bg-white rounded-2xl p-2 pl-3 border border-orange-100"><img src="assets/sambousek.jpg" class="w-10 h-10 rounded-lg object-cover" alt=""><span class="text-xs font-bold">سمبوسك<br><span class="text-primary">65 ج.م</span></span><span class="w-7 h-7 rounded-lg bg-primary text-white grid place-items-center" data-add><i data-lucide="plus" class="w-4 h-4"></i></span></div>
+        <div class="shrink-0 flex items-center gap-2 bg-white rounded-2xl p-2 pl-3 border border-orange-100"><img src="assets/cake.jpg" class="w-10 h-10 rounded-lg object-cover" alt=""><span class="text-xs font-bold">تورتة<br><span class="text-primary">75 ج.م</span></span><span class="w-7 h-7 rounded-lg bg-primary text-white grid place-items-center" data-add><i data-lucide="plus" class="w-4 h-4"></i></span></div>
+        <div class="shrink-0 flex items-center gap-2 bg-white rounded-2xl p-2 pl-3 border border-orange-100"><img src="assets/salad.jpg" class="w-10 h-10 rounded-lg object-cover" alt=""><span class="text-xs font-bold">سلطة<br><span class="text-primary">60 ج.م</span></span><span class="w-7 h-7 rounded-lg bg-primary text-white grid place-items-center" data-add><i data-lucide="plus" class="w-4 h-4"></i></span></div>
+      </div>
+
+      <label class="mt-4 flex items-center gap-3 bg-white rounded-2xl p-3 border border-orange-100 text-sm font-semibold"><input type="checkbox" class="w-5 h-5 accent-[var(--primary)]"> مش محتاج أدوات أكل بلاستيك 🌱</label>
+
+      <div class="bg-white rounded-2xl border border-orange-100 p-4 mt-4 space-y-2 text-sm">
+        <div class="flex justify-between"><span class="text-slate-500">الطلبات</span><span>1,764 ج.م</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">التوصيل</span><span>25 ج.م</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">خدمة</span><span>15 ج.م</span></div>
+        <div class="flex justify-between font-extrabold text-base pt-2 border-t border-orange-100"><span>الإجمالي</span><span>1,804 ج.م</span></div>
+      </div>
+      <button class="w-full mt-4 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="checkout">كمّل الطلب</button>
+    </div>
+  </section>
+
+  <!-- ===== Checkout ===== -->
+  <section class="screen" data-screen="checkout">
+    <header class="px-5 pt-3 pb-3 flex items-center gap-3">
+      <button data-back class="w-10 h-10 rounded-full bg-white border border-orange-100 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <h1 class="text-lg font-extrabold">الدفع</h1>
+    </header>
+    <div class="px-5 pb-6">
+      <h3 class="font-bold text-sm mb-2">العنوان</h3>
+      <div class="bg-white rounded-2xl p-4 border border-orange-100 flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-primary-soft grid place-items-center"><i data-lucide="home" class="w-5 h-5 text-primary"></i></div>
+        <div class="flex-1"><p class="text-sm font-bold">البيت</p><p class="text-xs text-slate-500">مدينة نصر، 14 عباس العقاد، الدور 5، شقة 12</p></div>
+        <span class="text-xs text-primary font-bold" data-toast="تغيير العنوان — قريباً">تغيير</span>
+      </div>
+
+      <h3 class="font-bold text-sm mt-5 mb-2">ميعاد التوصيل</h3>
+      <div class="grid grid-cols-2 gap-3" data-choices>
+        <div class="choice selected border-2 border-orange-100 bg-white rounded-2xl p-3"><p class="text-sm font-bold">دلوقتي</p><p class="text-[11px] text-slate-500">35-45 دقيقة</p></div>
+        <div class="choice border-2 border-orange-100 bg-white rounded-2xl p-3"><p class="text-sm font-bold">حدد ميعاد</p><p class="text-[11px] text-slate-500">النهارده 9:30 م</p></div>
+      </div>
+
+      <h3 class="font-bold text-sm mt-5 mb-2">طريقة الدفع</h3>
+      <div class="space-y-2" data-choices>
+        <div class="choice selected border-2 border-orange-100 bg-white rounded-2xl p-3 flex items-center gap-3"><span class="dot w-4 h-4 rounded-full border-2 border-slate-300"></span><i data-lucide="banknote" class="w-5 h-5 text-green-600"></i><span class="text-sm font-bold flex-1">كاش عند الاستلام</span></div>
+        <div class="choice border-2 border-orange-100 bg-white rounded-2xl p-3 flex items-center gap-3"><span class="dot w-4 h-4 rounded-full border-2 border-slate-300"></span><i data-lucide="credit-card" class="w-5 h-5 text-sky-600"></i><span class="text-sm font-bold flex-1">كارت</span><span class="text-xs text-slate-400" dir="ltr">•••• 4521</span></div>
+        <div class="choice border-2 border-orange-100 bg-white rounded-2xl p-3 flex items-center gap-3"><span class="dot w-4 h-4 rounded-full border-2 border-slate-300"></span><i data-lucide="smartphone" class="w-5 h-5 text-rose-600"></i><span class="text-sm font-bold flex-1">فودافون كاش / إنستاباي</span></div>
+        <div class="choice border-2 border-orange-100 bg-white rounded-2xl p-3 flex items-center gap-3"><span class="dot w-4 h-4 rounded-full border-2 border-slate-300"></span><i data-lucide="crown" class="w-5 h-5 text-amber-500"></i><span class="text-sm font-bold flex-1">استخدم نقاطك</span><span class="text-xs font-bold text-amber-600">خصم 125 ج.م</span></div>
+      </div>
+
+      <div class="mt-4 flex gap-2">
+        <input class="flex-1 bg-white border border-orange-100 rounded-2xl px-4 py-3 text-sm outline-none" placeholder="كود خصم" value="HANA20" dir="ltr">
+        <button class="bg-slate-900 text-white text-sm font-bold px-5 rounded-2xl" data-toast="تم تطبيق خصم 20% ✓">تطبيق</button>
+      </div>
+      <button class="w-full mt-6 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="tracking" data-set="cartCount=0" data-toast="تم تأكيد طلبك 🎉">تأكيد الطلب · 1,804 ج.م</button>
+    </div>
+  </section>
+
+  <!-- ===== Tracking ===== -->
+  <section class="screen" data-screen="tracking">
+    <header class="px-5 pt-3 pb-3 flex items-center gap-3">
+      <button data-go="home" class="w-10 h-10 rounded-full bg-white border border-orange-100 grid place-items-center"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <h1 class="text-lg font-extrabold flex-1">طلب #1043</h1>
+      <span class="text-xs font-bold text-primary bg-primary-soft rounded-full px-3 py-1">بيتحضر</span>
+    </header>
+    <div class="px-5 pb-6">
+      <div class="rounded-3xl bg-linear-to-br from-orange-500 to-red-600 text-white p-6 text-center relative overflow-hidden">
+        <div class="text-6xl steam">🍳</div>
+        <p class="text-sm opacity-90 mt-3">الشيف بيجهز أكلك دلوقتي</p>
+        <p class="text-4xl font-black mt-1">32 <span class="text-lg font-bold">دقيقة</span></p>
+        <p class="text-xs opacity-80">الوصول المتوقع 9:18 م</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-orange-100 mt-4">
+        <div class="flex gap-3"><div class="flex flex-col items-center"><span class="w-6 h-6 rounded-full bg-primary grid place-items-center"><i data-lucide="check" class="w-3.5 h-3.5 text-white"></i></span><span class="w-0.5 h-8 bg-primary"></span></div><div><p class="text-sm font-bold">الطلب اتأكد</p><p class="text-[11px] text-slate-500">8:46 م</p></div></div>
+        <div class="flex gap-3"><div class="flex flex-col items-center"><span class="w-6 h-6 rounded-full bg-primary pulse grid place-items-center"><i data-lucide="chef-hat" class="w-3.5 h-3.5 text-white"></i></span><span class="w-0.5 h-8 bg-slate-200"></span></div><div><p class="text-sm font-bold text-primary">بيتحضر في المطبخ</p><p class="text-[11px] text-slate-500">المشويات على الفحم 🔥</p></div></div>
+        <div class="flex gap-3"><div class="flex flex-col items-center"><span class="w-6 h-6 rounded-full bg-slate-200"></span><span class="w-0.5 h-8 bg-slate-200"></span></div><div><p class="text-sm font-bold text-slate-400">مع الطيار</p></div></div>
+        <div class="flex gap-3"><div class="flex flex-col items-center"><span class="w-6 h-6 rounded-full bg-slate-200"></span></div><div><p class="text-sm font-bold text-slate-400">اتسلم</p></div></div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-orange-100 mt-3 flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-orange-50 grid place-items-center text-xl">🛵</div>
+        <div class="flex-1"><p class="text-sm font-bold">مصطفى — الطيار</p><p class="text-[11px] text-slate-500">هيستلم الأوردر بعد 20 دقيقة</p></div>
+        <button class="w-10 h-10 rounded-full bg-primary-soft grid place-items-center" data-toast="جاري الاتصال..."><i data-lucide="phone" class="w-5 h-5 text-primary"></i></button>
+      </div>
+      <button class="w-full mt-4 bg-white border-2 border-primary text-primary font-bold py-3.5 rounded-2xl" data-go="rate">(للعرض) الطلب وصل ← قيّم</button>
+    </div>
+  </section>
+
+  <!-- ===== Rate ===== -->
+  <section class="screen" data-screen="rate">
+    <div class="px-6 pt-10 text-center">
+      <div class="w-20 h-20 mx-auto rounded-full bg-primary-soft grid place-items-center text-4xl">😋</div>
+      <h1 class="text-2xl font-extrabold mt-5">بالهنا والشفا!</h1>
+      <p class="text-slate-500 mt-2">إيه رأيك في الأكل؟</p>
+      <div class="flex justify-center gap-2 mt-6" dir="ltr">
+        <span data-star="1"><i data-lucide="star" class="star on w-10 h-10 text-slate-300"></i></span>
+        <span data-star="2"><i data-lucide="star" class="star on w-10 h-10 text-slate-300"></i></span>
+        <span data-star="3"><i data-lucide="star" class="star on w-10 h-10 text-slate-300"></i></span>
+        <span data-star="4"><i data-lucide="star" class="star on w-10 h-10 text-slate-300"></i></span>
+        <span data-star="5"><i data-lucide="star" class="star w-10 h-10 text-slate-300"></i></span>
+      </div>
+      <div class="flex flex-wrap justify-center gap-2 mt-6 text-xs font-bold">
+        <span class="chip selected border border-orange-100 bg-white rounded-full px-3 py-2" onclick="this.classList.toggle('selected')">الأكل سخن</span>
+        <span class="chip border border-orange-100 bg-white rounded-full px-3 py-2" onclick="this.classList.toggle('selected')">الطعم تحفة</span>
+        <span class="chip selected border border-orange-100 bg-white rounded-full px-3 py-2" onclick="this.classList.toggle('selected')">الكمية كويسة</span>
+        <span class="chip border border-orange-100 bg-white rounded-full px-3 py-2" onclick="this.classList.toggle('selected')">الطيار محترم</span>
+      </div>
+      <textarea class="w-full bg-white border border-orange-100 rounded-2xl p-4 text-sm h-24 outline-none mt-5 text-right" placeholder="اكتب رأيك (اختياري)"></textarea>
+      <button class="w-full mt-5 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="home" data-toast="شكراً! كسبت 50 نقطة 👑">إرسال التقييم</button>
+    </div>
+  </section>
+
+  <!-- ===== Reserve ===== -->
+  <section class="screen" data-screen="reserve" style="padding-top:0">
+    <div class="h-52 relative">
+      <img src="assets/table.jpg" class="img-cover" alt="">
+      <div class="absolute inset-0 bg-linear-to-t from-black/80 to-black/10"></div>
+      <button data-back class="absolute top-12 right-5 w-10 h-10 rounded-full bg-white grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <div class="absolute bottom-4 right-5 text-white"><h1 class="text-2xl font-extrabold">احجز ترابيزة</h1><p class="text-xs opacity-80">فرع مدينة نصر · مفتوح لحد 2 بالليل</p></div>
+    </div>
+    <div class="px-5 pt-4 pb-6">
+      <h3 class="font-bold text-sm mb-2">اليوم</h3>
+      <div class="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 text-center text-xs font-bold" data-choices>
+        <div class="chip shrink-0 w-14 py-2 rounded-2xl border border-orange-100 bg-white" data-set="day=النهارده 1 ديسمبر">النهارده<br><span class="text-base">1</span></div>
+        <div class="chip shrink-0 w-14 py-2 rounded-2xl border border-orange-100 bg-white" data-set="day=الأربع 3 ديسمبر">أربع<br><span class="text-base">3</span></div>
+        <div class="chip shrink-0 w-14 py-2 rounded-2xl border border-orange-100 bg-white" data-set="day=الخميس 4 ديسمبر">خميس<br><span class="text-base">4</span></div>
+        <div class="chip selected shrink-0 w-14 py-2 rounded-2xl border border-orange-100 bg-white" data-set="day=الجمعة 5 ديسمبر">جمعة<br><span class="text-base">5</span></div>
+        <div class="chip shrink-0 w-14 py-2 rounded-2xl border border-orange-100 bg-white" data-set="day=السبت 6 ديسمبر">سبت<br><span class="text-base">6</span></div>
+        <div class="chip shrink-0 w-14 py-2 rounded-2xl border border-orange-100 bg-white" data-set="day=الأحد 7 ديسمبر">أحد<br><span class="text-base">7</span></div>
+      </div>
+
+      <h3 class="font-bold text-sm mt-5 mb-2">الساعة</h3>
+      <div class="grid grid-cols-4 gap-2 text-center text-xs font-bold" data-choices>
+        <div class="chip border border-orange-100 bg-white rounded-xl py-2.5" data-set="time=7:00 م">7:00 م</div>
+        <div class="chip border border-orange-100 bg-white rounded-xl py-2.5" data-set="time=7:30 م">7:30 م</div>
+        <div class="chip border border-orange-100 bg-white rounded-xl py-2.5 text-slate-300 line-through">8:00 م</div>
+        <div class="chip selected border border-orange-100 bg-white rounded-xl py-2.5" data-set="time=8:30 م">8:30 م</div>
+        <div class="chip border border-orange-100 bg-white rounded-xl py-2.5" data-set="time=9:00 م">9:00 م</div>
+        <div class="chip border border-orange-100 bg-white rounded-xl py-2.5" data-set="time=9:30 م">9:30 م</div>
+        <div class="chip border border-orange-100 bg-white rounded-xl py-2.5" data-set="time=10:00 م">10:00 م</div>
+        <div class="chip border border-orange-100 bg-white rounded-xl py-2.5" data-set="time=10:30 م">10:30 م</div>
+      </div>
+
+      <h3 class="font-bold text-sm mt-5 mb-2">عدد الأفراد</h3>
+      <div class="grid grid-cols-5 gap-2 text-center text-sm font-bold" data-choices>
+        <div class="chip border border-orange-100 bg-white rounded-xl py-2.5" data-set="guests=فردين">2</div>
+        <div class="chip border border-orange-100 bg-white rounded-xl py-2.5" data-set="guests=3 أفراد">3</div>
+        <div class="chip selected border border-orange-100 bg-white rounded-xl py-2.5" data-set="guests=4 أفراد">4</div>
+        <div class="chip border border-orange-100 bg-white rounded-xl py-2.5" data-set="guests=6 أفراد">6</div>
+        <div class="chip border border-orange-100 bg-white rounded-xl py-2.5" data-set="guests=8+ أفراد">+8</div>
+      </div>
+
+      <h3 class="font-bold text-sm mt-5 mb-2">المكان</h3>
+      <div class="grid grid-cols-2 gap-3" data-choices>
+        <div class="choice selected border-2 border-orange-100 bg-white rounded-2xl p-3 flex items-center gap-2" data-set="area=جوه المطعم"><i data-lucide="armchair" class="w-5 h-5 text-primary"></i><span class="text-sm font-bold">جوه المطعم</span></div>
+        <div class="choice border-2 border-orange-100 bg-white rounded-2xl p-3 flex items-center gap-2" data-set="area=التراس"><i data-lucide="trees" class="w-5 h-5 text-primary"></i><span class="text-sm font-bold">التراس</span></div>
+      </div>
+
+      <label class="mt-4 flex items-center gap-3 bg-white rounded-2xl p-3 border border-orange-100 text-sm font-semibold"><input type="checkbox" class="w-5 h-5 accent-[var(--primary)]"> 🎂 مناسبة خاصة (عيد ميلاد / خطوبة)</label>
+
+      <button class="w-full mt-6 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="reserved">تأكيد الحجز</button>
+    </div>
+  </section>
+
+  <!-- ===== Reserved ===== -->
+  <section class="screen" data-screen="reserved">
+    <div class="px-6 pt-10 text-center">
+      <div class="w-24 h-24 mx-auto rounded-full bg-primary-soft grid place-items-center"><i data-lucide="calendar-check" class="w-12 h-12 text-primary"></i></div>
+      <h1 class="text-2xl font-extrabold mt-6">حجزك اتأكد 🎉</h1>
+      <p class="text-slate-500 mt-2">هنبعتلك تذكير قبل الميعاد بساعة</p>
+      <div class="bg-white rounded-3xl border border-orange-100 p-5 mt-6 text-right space-y-3 text-sm">
+        <div class="flex justify-between"><span class="text-slate-500">رقم الحجز</span><b>R-5582</b></div>
+        <div class="flex justify-between"><span class="text-slate-500">اليوم</span><b data-fill="day"></b></div>
+        <div class="flex justify-between"><span class="text-slate-500">الساعة</span><b data-fill="time"></b></div>
+        <div class="flex justify-between"><span class="text-slate-500">عدد الأفراد</span><b data-fill="guests"></b></div>
+        <div class="flex justify-between"><span class="text-slate-500">المكان</span><b data-fill="area"></b></div>
+      </div>
+      <button class="w-full mt-6 bg-primary text-white font-bold py-4 rounded-2xl pressable" data-go="menu" data-toast="اطلب أكلك من دلوقتي ويكون جاهز أول ما توصل">اطلب الأكل مسبقاً</button>
+      <button class="w-full mt-2 text-slate-600 font-bold py-3" data-go="home">الرجوع للرئيسية</button>
+    </div>
+  </section>
+
+  <!-- ===== Offers ===== -->
+  <section class="screen" data-screen="offers">
+    <header class="px-5 pt-3 pb-3 flex items-center gap-3">
+      <button data-back class="w-10 h-10 rounded-full bg-white border border-orange-100 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <h1 class="text-lg font-extrabold">العروض 🔥</h1>
+    </header>
+    <div class="px-5 space-y-3 pb-6">
+      <div class="rounded-3xl overflow-hidden bg-white border border-orange-100 pressable" data-go="item" data-set="item=0">
+        <div class="h-36 relative"><img src="assets/mixed-grill.jpg" class="img-cover" alt=""><span class="absolute top-3 right-3 bg-red-600 text-white text-xs font-bold rounded-lg px-2 py-1">-24%</span></div>
+        <div class="p-4 flex items-center justify-between"><div><p class="font-extrabold">عرض العيلة — مشويات لـ 4</p><p class="text-xs text-slate-500">كيلو مشكل + رز + سلطات + 4 مشروب</p></div><div class="text-left"><p class="font-black text-primary text-lg">699</p><s class="text-xs text-slate-400">920</s></div></div>
+      </div>
+      <div class="rounded-3xl overflow-hidden bg-white border border-orange-100 pressable" data-go="item" data-set="item=8">
+        <div class="h-36 relative"><img src="assets/burger.jpg" class="img-cover" alt=""><span class="absolute top-3 right-3 bg-red-600 text-white text-xs font-bold rounded-lg px-2 py-1">1+1</span></div>
+        <div class="p-4 flex items-center justify-between"><div><p class="font-extrabold">برجر التاني مجاناً</p><p class="text-xs text-slate-500">كل يوم تلات من 2 لـ 6 م</p></div><div class="text-left"><p class="font-black text-primary text-lg">120</p></div></div>
+      </div>
+      <div class="rounded-3xl p-5 bg-primary-soft border border-primary/20">
+        <p class="text-xs font-bold text-primary">أول طلب ليك</p>
+        <p class="text-xl font-extrabold mt-1">خصم 20% بكود <span dir="ltr" class="bg-white px-2 rounded-lg text-primary">HANA20</span></p>
+        <button class="mt-3 bg-primary text-white text-xs font-bold px-4 py-2 rounded-full" data-toast="الكود اتنسخ ✓">انسخ الكود</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Loyalty ===== -->
+  <section class="screen" data-screen="loyalty">
+    <header class="px-5 pt-3 pb-3 flex items-center gap-3">
+      <button data-back class="w-10 h-10 rounded-full bg-white border border-orange-100 grid place-items-center"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+      <h1 class="text-lg font-extrabold">نقاط الهنا 👑</h1>
+    </header>
+    <div class="px-5 pb-6">
+      <div class="rounded-3xl p-5 text-white bg-linear-to-br from-amber-500 via-orange-600 to-red-700 relative overflow-hidden">
+        <div class="absolute -left-8 -bottom-10 w-40 h-40 rounded-full bg-white/10"></div>
+        <p class="text-xs opacity-90 font-bold">العضوية الذهبية</p>
+        <p class="text-4xl font-black mt-2">1,250 <span class="text-base font-bold">نقطة</span></p>
+        <p class="text-xs opacity-90 mt-1">= 125 ج.م خصم</p>
+        <div class="mt-4 h-2 bg-white/25 rounded-full overflow-hidden"><div class="h-full w-[62%] bg-white rounded-full"></div></div>
+        <p class="text-[11px] mt-2 opacity-90">فاضلك 750 نقطة على العضوية البلاتينية</p>
+      </div>
+      <p class="text-xs text-slate-500 mt-3 text-center">كل 1 ج.م = 1 نقطة · التقييم = 50 نقطة</p>
+
+      <h2 class="font-bold mt-5 mb-3">استبدل نقاطك</h2>
+      <div class="space-y-3">
+        <div class="flex items-center gap-3 bg-white rounded-2xl p-2.5 border border-orange-100"><img src="assets/mojito.jpg" class="w-16 h-16 rounded-xl object-cover" alt=""><div class="flex-1"><p class="font-bold text-sm">موهيتو فراولة مجاناً</p><p class="text-xs text-amber-600 font-bold">400 نقطة</p></div><button class="bg-primary text-white text-xs font-bold px-3 py-2 rounded-xl" data-toast="اتضاف للسلة مجاناً 🎁">استبدل</button></div>
+        <div class="flex items-center gap-3 bg-white rounded-2xl p-2.5 border border-orange-100"><img src="assets/cake.jpg" class="w-16 h-16 rounded-xl object-cover" alt=""><div class="flex-1"><p class="font-bold text-sm">تورتة شوكولاتة مجاناً</p><p class="text-xs text-amber-600 font-bold">600 نقطة</p></div><button class="bg-primary text-white text-xs font-bold px-3 py-2 rounded-xl" data-toast="اتضاف للسلة مجاناً 🎁">استبدل</button></div>
+        <div class="flex items-center gap-3 bg-white rounded-2xl p-2.5 border border-orange-100 opacity-60"><img src="assets/kebab.jpg" class="w-16 h-16 rounded-xl object-cover" alt=""><div class="flex-1"><p class="font-bold text-sm">كباب حلة مجاناً</p><p class="text-xs text-amber-600 font-bold">3,000 نقطة</p></div><span class="text-[11px] text-slate-500 font-bold">ناقصك 1,750</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Profile ===== -->
+  <section class="screen" data-screen="profile" data-tabbar>
+    <div class="px-5 pt-3">
+      <div class="flex items-center gap-3">
+        <div class="w-16 h-16 rounded-full bg-primary-soft grid place-items-center text-3xl">🧑</div>
+        <div class="flex-1"><h1 class="text-lg font-extrabold">أحمد سامي</h1><p class="text-xs text-slate-500" dir="ltr">+20 11 2345 6789</p></div>
+        <span class="text-[11px] font-bold text-amber-700 bg-amber-100 rounded-full px-3 py-1">👑 ذهبي</span>
+      </div>
+
+      <h2 class="font-bold mt-5 mb-3">آخر طلباتك</h2>
+      <div class="bg-white rounded-2xl p-3 border border-orange-100">
+        <div class="flex items-center gap-3">
+          <div class="flex -space-x-3 space-x-reverse"><img src="assets/kofta.jpg" class="w-11 h-11 rounded-full object-cover border-2 border-white" alt=""><img src="assets/rice.jpg" class="w-11 h-11 rounded-full object-cover border-2 border-white" alt=""><img src="assets/orange.jpg" class="w-11 h-11 rounded-full object-cover border-2 border-white" alt=""></div>
+          <div class="flex-1"><p class="text-sm font-bold">كفتة + رز + عصير</p><p class="text-[11px] text-slate-500">الجمعة اللي فاتت · 295 ج.م</p></div>
+        </div>
+        <button class="w-full mt-3 bg-primary-soft text-primary text-sm font-bold py-2.5 rounded-xl flex items-center justify-center gap-2" data-set="cartCount=3" data-toast="اتضاف نفس الطلب للسلة ✓" data-go="cart"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> اطلبه تاني</button>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-orange-100 mt-4 divide-y divide-orange-50 text-sm font-semibold">
+        <div class="p-4 flex items-center gap-3" data-go="tracking"><i data-lucide="receipt" class="w-5 h-5 text-primary"></i><span class="flex-1">طلباتي</span><span class="text-[10px] bg-primary-soft text-primary font-bold rounded-full px-2 py-0.5">1 بيتحضر</span><i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i></div>
+        <div class="p-4 flex items-center gap-3" data-go="reserved"><i data-lucide="calendar-days" class="w-5 h-5 text-primary"></i><span class="flex-1">حجوزاتي</span><i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i></div>
+        <div class="p-4 flex items-center gap-3" data-go="loyalty"><i data-lucide="crown" class="w-5 h-5 text-primary"></i><span class="flex-1">نقاطي</span><span class="text-xs text-amber-600 font-bold">1,250</span><i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i></div>
+        <div class="p-4 flex items-center gap-3" data-go="offers"><i data-lucide="badge-percent" class="w-5 h-5 text-primary"></i><span class="flex-1">العروض</span><i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i></div>
+        <div class="p-4 flex items-center gap-3" data-toast="العناوين — قريباً"><i data-lucide="map-pin" class="w-5 h-5 text-primary"></i><span class="flex-1">العناوين</span><i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i></div>
+        <div class="p-4 flex items-center gap-3" data-toast="هنكلمك خلال دقائق"><i data-lucide="headphones" class="w-5 h-5 text-primary"></i><span class="flex-1">خدمة العملاء</span><i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i></div>
+      </div>
+      <button class="w-full mt-3 mb-4 text-rose-500 font-bold py-3" data-go="splash">تسجيل الخروج</button>
+    </div>
+  </section>
+
+  <!-- ===== Tab bar ===== -->
+  <nav class="tabbar">
+    <button data-tab="home"><i data-lucide="home"></i>الرئيسية</button>
+    <button data-tab="menu"><i data-lucide="utensils"></i>المنيو</button>
+    <button data-tab="cart" class="relative"><i data-lucide="shopping-bag"></i>السلة<span class="absolute top-0 left-1/2 -translate-x-4 bg-primary text-white text-[9px] font-bold rounded-full min-w-[16px] h-4 grid place-items-center px-1" data-fill="cartCount">3</span></button>
+    <button data-tab="profile"><i data-lucide="user"></i>حسابي</button>
+  </nav>
+</div>
+
+<script>renderLists();</script>
+<script src="proto.js"></script>
+</body>
+</html>
